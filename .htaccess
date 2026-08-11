@@ -1,0 +1,67 @@
+# さくらのレンタルサーバー用 .htaccess 設定
+
+# Python WSGI の設定
+AddHandler wsgi-script .py
+Options +ExecCGI
+
+# アプリケーションのエントリーポイント
+WSGIScriptAlias / /home/ユーザー名/public_html/sakura_app.py
+
+# 静的ファイルの設定
+<Directory /home/ユーザー名/public_html/static>
+    Order allow,deny
+    Allow from all
+</Directory>
+
+# テンプレートファイルの設定
+<Directory /home/ユーザー名/public_html/templates>
+    Order allow,deny
+    Allow from all
+</Directory>
+
+# リライトルール（SPA対応）
+RewriteEngine On
+
+# 静的ファイルはそのまま
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^.*$ - [L]
+
+# API エンドポイント
+RewriteCond %{REQUEST_URI} ^/api/
+RewriteRule ^.*$ sakura_app.py [L]
+
+# その他のリクエストはメインアプリケーションに
+RewriteRule ^.*$ sakura_app.py [L]
+
+# セキュリティ設定
+<Files "*.py">
+    Order allow,deny
+    Allow from all
+</Files>
+
+# エラーページの設定
+ErrorDocument 500 "アプリケーションエラーが発生しました。管理者にお問い合わせください。"
+
+# キャッシュ設定
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+</IfModule>
+
+# 圧縮設定
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+</IfModule>

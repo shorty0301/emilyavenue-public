@@ -1,0 +1,106 @@
+# 機密情報を含むファイル
+.env
+.env.backup
+.env.new
+*.env
+
+# テストファイル（機密情報を含む可能性）
+test_*.py
+debug_*.py
+quick_*.py
+local_*.py
+minimal_*.py
+
+# バックアップファイル
+*_backup_*.json
+*_backup_*.csv
+*_backup_*.db
+*_backup.json
+*_backup.csv
+*_backup.db
+
+# ログファイル
+*.log
+
+# データベースファイル
+*.db
+y.db
+
+# 一時ファイル
+temp_*.html
+*_test_results.json
+
+# 秘密鍵・証明書
+*.pem
+*.key
+
+# アーカイブ・デプロイ用zip
+*.zip
+
+# OS
+.DS_Store
+
+# スクレイピングのデバッグ用HTMLダンプ・生データ
+*_debug.html
+*_debug_*.html
+akiba_sofmap_hobby.html
+pikachu_search_debug.html
+sofmap_*.html
+suruga_debug.html
+api_response_debug.json
+paypay_fixed_results.json
+mercari_test_result.txt
+test_output.txt
+aspects_sample_results_*.csv
+test_sheet_data.csv
+無題のスプレッドシート - Category.csv
+clean_project_files.txt
+
+# アップロード画像・ローカルバックアップ
+uploads/
+local_backups/
+
+# 誤って生成された断片ファイル
+tatus
+ter
+ponsive design*
+.txt web_app.py bulk_search_scraper.py
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 重要なファイルは除外しない
+!app/
+!templates/
+!ebay_sales_api.py
+!ebay_listing_manager.py
+!ebay_publisher.py
+!site_scrapers.py
+!slack_notifier.py
+!inventory_database.py
+!start_app.py
+!categories.json
+
+# __pycache__は確実に除外
+app/__pycache__/
+app/ui/__pycache__/
+app/ui/panels/__pycache__/

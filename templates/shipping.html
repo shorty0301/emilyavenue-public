@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>送料一覧 - eBay自動出品・在庫管理システム</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e8f4fd 0%, #f0f8ff 50%, #e6f3ff 100%);
+            color: #4a5568;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, #a8d8ff 0%, #b8e6ff 100%) !important;
+            border-bottom: 2px solid #87ceeb;
+            box-shadow: 0 2px 10px rgba(135, 206, 235, 0.2);
+        }
+        
+        .navbar-brand {
+            color: #2c5282 !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            border-right: 2px solid #b8e6ff;
+            min-height: calc(100vh - 80px);
+            padding: 2rem 0;
+            box-shadow: 2px 0 10px rgba(135, 206, 235, 0.1);
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-nav li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-nav a {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: #2c5282;
+            text-decoration: none;
+            border-radius: 0 25px 25px 0;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-nav a:hover {
+            background: linear-gradient(90deg, #b8e6ff 0%, #a8d8ff 100%);
+            color: #1a365d;
+            transform: translateX(5px);
+            border-left-color: #87ceeb;
+            text-decoration: none;
+        }
+        
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, #87ceeb 0%, #5f9ea0 100%);
+            color: white;
+            border-left-color: #2c5282;
+        }
+        
+        .sidebar-nav i {
+            width: 20px;
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            padding: 1.5rem;
+        }
+        
+        .shipping-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #b8e6ff;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(135, 206, 235, 0.1);
+        }
+        
+        .shipping-title {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #2c5282 0%, #5f9ea0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        
+        .shipping-table {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(135, 206, 235, 0.1);
+        }
+        
+        .shipping-table th {
+            background: linear-gradient(135deg, #b8e6ff 0%, #a8d8ff 100%);
+            color: #2c5282;
+            font-weight: bold;
+            border: none;
+            padding: 1rem;
+        }
+        
+        .shipping-table td {
+            border: 1px solid #b8e6ff;
+            padding: 1rem;
+            vertical-align: middle;
+        }
+        
+        .shipping-table tr:hover {
+            background: rgba(184, 230, 255, 0.1);
+        }
+        
+        .price-highlight {
+            color: #5f9ea0;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .region-badge {
+            background: linear-gradient(135deg, #87ceeb 0%, #5f9ea0 100%);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #87ceeb 0%, #5f9ea0 100%);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 25px;
+            padding: 10px 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5f9ea0 0%, #4682b4 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(135, 206, 235, 0.4);
+        }
+        
+        .shipping-calculator {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #b8e6ff;
+            border-radius: 20px;
+            padding: 0.5rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(135, 206, 235, 0.1);
+        }
+        
+        .calculator-section {
+            padding: 0.3rem 0;
+            margin-bottom: 0.3rem;
+        }
+        
+        .operator {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #5f9ea0;
+            display: block;
+            margin-top: 1.5rem;
+        }
+        
+        .btn-calculator {
+            background: linear-gradient(135deg, #87ceeb 0%, #5f9ea0 100%);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 4px;
+            padding: 0.2rem 0.4rem;
+            font-size: 0.6rem;
+            transition: all 0.3s ease;
+            height: 28px;
+            width: 100px;
+        }
+        
+        .btn-calculator:hover {
+            background: linear-gradient(135deg, #5f9ea0 0%, #4682b4 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(135, 206, 235, 0.4);
+            color: white;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #87ceeb;
+            box-shadow: 0 0 0 0.2rem rgba(135, 206, 235, 0.25);
+        }
+        
+        /* 計算機内の文字サイズをさらに小さく */
+        .shipping-calculator {
+            font-size: 0.75rem;
+        }
+        
+        .shipping-calculator .form-label {
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        
+        .shipping-calculator .form-control,
+        .shipping-calculator .form-select {
+            font-size: 0.7rem;
+            padding: 0.3rem 0.5rem;
+        }
+        
+        .shipping-calculator .btn-calculator {
+            font-size: 0.7rem;
+            padding: 0.4rem 0.8rem;
+        }
+        
+        .shipping-calculator h4 {
+            font-size: 0.9rem;
+            color: #1a365d;
+            font-weight: bold;
+        }
+        
+        .shipping-calculator .operator {
+            font-size: 1rem;
+        }
+        
+        /* シンプルな計算式デザイン */
+        .weight-formula {
+            padding: 0.2rem 0;
+            margin-bottom: 0.2rem;
+        }
+        
+        .volumetric-formula {
+            padding: 0.2rem 0;
+            margin-bottom: 0.2rem;
+        }
+        
+        .formula-row {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: nowrap;
+            width: 100%;
+        }
+        
+        .formula-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            min-width: 80px;
+        }
+        
+        .formula-label {
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 0.05rem;
+            text-align: center;
+        }
+        
+        .formula-input {
+            width: 100%;
+            height: 28px;
+            font-size: 0.65rem;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+        }
+        
+        .formula-input:focus {
+            border-color: #999;
+            outline: none;
+        }
+        
+        /* 重量計算用の入力フィールド */
+        #weight {
+            width: 100%;
+            height: 28px;
+            font-size: 0.65rem;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+        }
+        
+        #weight:focus {
+            border-color: #999;
+            outline: none;
+        }
+        
+        .formula-select {
+            width: 100%;
+            height: 28px;
+            font-size: 0.65rem;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+        }
+        
+        .formula-select:focus {
+            border-color: #999;
+            outline: none;
+        }
+        
+        /* 配送先国セレクトボックス専用スタイル */
+        #country {
+            width: 100%;
+            height: 28px;
+            font-size: 0.65rem;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+        }
+        
+        #country:focus {
+            border-color: #999;
+            outline: none;
+        }
+        
+        #country2 {
+            width: 100%;
+            height: 28px;
+            font-size: 0.65rem;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+        }
+        
+        #country2:focus {
+            border-color: #999;
+            outline: none;
+        }
+        
+        .country-item {
+            min-width: 120px;
+        }
+        
+        .formula-operator {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 15px;
+            height: 28px;
+            margin: 0 0.1rem;
+        }
+        
+        
+        .formula-result {
+            width: 100%;
+            height: 28px;
+            font-size: 0.65rem;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: #f9f9f9;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .formula-separator {
+            font-size: 1rem;
+            color: #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 10px;
+            height: 28px;
+            margin: 0 0.2rem;
+        }
+        
+        .btn-calculator-small {
+            background: linear-gradient(135deg, #87ceeb 0%, #5f9ea0 100%);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 4px;
+            padding: 0.2rem 0.4rem;
+            font-size: 0.6rem;
+            transition: all 0.3s ease;
+            height: 28px;
+            width: 80px;
+        }
+        
+        .btn-calculator-small:hover {
+            background: linear-gradient(135deg, #5f9ea0 0%, #4682b4 100%);
+            transform: translateY(-1px);
+            color: white;
+        }
+        
+        /* 寸法入力フィールドの矢印を非表示 */
+        .dimension-input {
+            -moz-appearance: textfield;
+        }
+        
+        .dimension-input::-webkit-outer-spin-button,
+        .dimension-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        /* 重量入力フィールドの矢印を非表示 */
+        #weight {
+            -moz-appearance: textfield;
+        }
+        
+        #weight::-webkit-outer-spin-button,
+        #weight::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+                border-right: none;
+                border-bottom: 2px solid #b8e6ff;
+            }
+            
+            .sidebar-nav a {
+                border-radius: 25px;
+                border-left: none;
+                border-bottom: 2px solid transparent;
+            }
+            
+            .sidebar-nav a:hover {
+                transform: translateY(-2px);
+            }
+            
+            .formula-row {
+                gap: 0.3rem;
+                flex-wrap: wrap;
+            }
+            
+            .formula-item {
+                min-width: 50px;
+            }
+            
+            .formula-input,
+            .formula-select {
+                width: 50px;
+                height: 26px;
+                font-size: 0.65rem;
+            }
+            
+            .formula-result {
+                width: 60px;
+                height: 26px;
+                font-size: 0.65rem;
+            }
+            
+            .btn-calculator-small {
+                font-size: 0.6rem;
+                padding: 0.2rem 0.4rem;
+                height: 26px;
+                min-width: 80px;
+            }
+            
+            .formula-separator {
+                font-size: 1rem;
+                width: 10px;
+                height: 26px;
+            }
+            
+            #country2 {
+                width: 100px;
+                height: 26px;
+                font-size: 0.6rem;
+            }
+            
+            .country-item {
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ナビゲーションバー -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shopping-cart me-2"></i>
+                eBay自動出品システム
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 左サイドバー -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <ul class="sidebar-nav">
+                    <li>
+                        <a href="/calendar">
+                            <i class="fas fa-calendar-alt"></i>
+                            カレンダー
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/news">
+                            <i class="fas fa-link"></i>
+                            リンク集
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/bulk_search">
+                            <i class="fas fa-globe"></i>
+                            一括検索
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/shipping" class="active">
+                            <i class="fas fa-shipping-fast"></i>
+                            価格設定
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/listing">
+                            <i class="fas fa-tags"></i>
+                            eBay出品
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/ebay_treka">
+                            <i class="fas fa-gamepad"></i>
+                            eBayトレカ
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/inventory">
+                            <i class="fas fa-boxes"></i>
+                            在庫管理
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/sales">
+                            <i class="fas fa-chart-line"></i>
+                            売上管理
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- メインコンテンツ -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="shipping-card">
+                    
+                    <!-- 価格設定カード -->
+                    <div class="shipping-calculator">
+                        <h4><i class="fas fa-calculator me-2"></i>価格設定</h4>
+                        
+                        <div class="calculator-section">
+                            
+                            <div class="d-flex flex-column gap-2">
+                                <!-- 上段: 仕入れ価格、送料、レート情報（中央寄り） -->
+                                <div class="d-flex justify-content-center gap-3">
+                                    <div style="width: 15%;">
+                                        <label class="form-label mb-1" style="color: #2c5282; font-weight: 600; font-size: 0.7rem;">仕入れ価格(円)</label>
+                                        <input type="text" class="form-control" style="border: 1px solid #b8e6ff; border-radius: 6px; font-size: 0.75rem; padding: 0.5rem;" id="purchase-price">
+                                    </div>
+                                    <div style="width: 15%;">
+                                        <label class="form-label mb-1" style="color: #2c5282; font-weight: 600; font-size: 0.7rem;">送料(円)</label>
+                                        <input type="text" class="form-control" style="border: 1px solid #b8e6ff; border-radius: 6px; font-size: 0.75rem; padding: 0.5rem;" id="shipping-cost">
+                                    </div>
+                                    <div style="width: 5%;">
+                                        <label class="form-label mb-1" style="color: transparent; font-size: 0.7rem;">&nbsp;</label>
+                                        <button type="button" class="btn btn-primary w-100" style="font-size: 0.6rem; padding: 0.3rem;" onclick="console.log('ボタンがクリックされました'); calculatePricing();">
+                                            <i class="fas fa-calculator"></i>
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- レート情報カード -->
+                                    <div style="width: 50%;" class="p-2 ms-3" style="background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%); border-radius: 8px;">
+                                        <div class="row g-1">
+                                            <div class="col-2">
+                                                <div class="text-center">
+                                                    <i class="fas fa-chart-line mb-1" style="font-size: 1rem; color: #a8d8ff;"></i>
+                                                    <div class="small text-muted" style="font-size: 0.55rem;">本日のレート</div>
+                                                    <div class="fw-bold" style="font-size: 0.85rem; color: #a8d8ff;" id="exchange-rate">取得中...</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-2">
+                                                <div class="text-center">
+                                                    <i class="fas fa-credit-card mb-1" style="font-size: 1rem; color: #b8e6b8;"></i>
+                                                    <div class="small text-muted" style="font-size: 0.55rem;">Payonner</div>
+                                                    <div class="fw-bold" style="font-size: 0.85rem; color: #b8e6b8;">2.00%</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-2">
+                                                <div class="text-center">
+                                                    <i class="fas fa-globe mb-1" style="font-size: 1rem; color: #ffd4a3;"></i>
+                                                    <div class="small text-muted" style="font-size: 0.55rem;">海外手数料</div>
+                                                    <div class="fw-bold" style="font-size: 0.85rem; color: #ffd4a3;">1.35%</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-2">
+                                                <div class="text-center">
+                                                    <i class="fas fa-percentage mb-1" style="font-size: 1rem; color: #a3e8ff;"></i>
+                                                    <div class="small text-muted" style="font-size: 0.55rem;">FVF</div>
+                                                    <div class="fw-bold" style="font-size: 0.85rem; color: #a3e8ff;" id="fvf-rate">13.60%</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-2">
+                                                <div class="text-center">
+                                                    <i class="fas fa-flag-usa mb-1" style="font-size: 1rem; color: #ffb3d1;"></i>
+                                                    <div class="small text-muted" style="font-size: 0.55rem;">アメリカ関税</div>
+                                                    <div class="fw-bold" style="font-size: 0.85rem; color: #ffb3d1;">15.00%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 下段: 希望価格計算と利益計算（横並び） -->
+                                <div class="d-flex gap-2">
+                                    <!-- 希望価格計算 -->
+                                    <div class="flex-fill p-2" style="background: #f8f9fa; border-radius: 8px; border-left: 4px solid #28a745;">
+                                        <h6 class="mb-2 d-flex align-items-center" style="color: #28a745; font-weight: 600; font-size: 0.75rem;">
+                                            <i class="fas fa-target me-1"></i>希望価格計算
+                                            <button type="button" class="btn btn-success btn-sm ms-2" style="font-size: 0.5rem; padding: 0.2rem 0.4rem;" onclick="calculateWithDuty()">
+                                                <i class="fas fa-calculator"></i>
+                                            </button>
+                                        </h6>
+                                        <div class="d-flex gap-1">
+                                            <div style="width: 25%;">
+                                                <label class="form-label mb-1" style="color: #6c757d; font-size: 0.6rem;">希望価格(ドル)</label>
+                                                <div class="form-control form-control-sm bg-light" style="font-size: 0.7rem; color: #495057;" id="desired-price-usd">$0.00</div>
+                                            </div>
+                                            <div style="width: 25%;">
+                                                <label class="form-label mb-1" style="color: #6c757d; font-size: 0.6rem;">希望利益率</label>
+                                                <input type="text" class="form-control form-control-sm" style="border: 1px solid #dee2e6; font-size: 0.7rem;" value="25.00%" id="desired-profit-rate">
+                                            </div>
+                                            <div style="width: 25%;">
+                                                <label class="form-label mb-1" style="color: #6c757d; font-size: 0.6rem;">希望価格(円)</label>
+                                                <div class="form-control form-control-sm bg-light" style="font-size: 0.7rem; color: #495057;" id="desired-price-jpy">¥0</div>
+                                            </div>
+                                            <div style="width: 25%;">
+                                                <label class="form-label mb-1" style="color: #6c757d; font-size: 0.6rem;">希望価格利益</label>
+                                                <div class="form-control form-control-sm bg-light" style="font-size: 0.7rem; color: #495057;" id="desired-profit">¥0</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 実際の利益計算 -->
+                                    <div class="flex-fill p-2" style="background: #f8f9fa; border-radius: 8px; border-left: 4px solid #ffc107;">
+                                        <h6 class="mb-2 d-flex align-items-center" style="color: #e0a800; font-weight: 600; font-size: 0.75rem;">
+                                            <i class="fas fa-calculator me-1"></i>利益計算
+                                            <button type="button" class="btn btn-warning btn-sm ms-2" style="font-size: 0.5rem; padding: 0.2rem 0.4rem;" onclick="calculateProfit()">
+                                                <i class="fas fa-calculator"></i>
+                                            </button>
+                                        </h6>
+                                        <div class="d-flex gap-1">
+                                            <div style="width: 25%;">
+                                                <label class="form-label mb-1" style="color: #6c757d; font-size: 0.6rem;">販売価格(ドル)</label>
+                                                <input type="text" class="form-control form-control-sm" style="border: 1px solid #dee2e6; font-size: 0.7rem;" value="" id="selling-price-usd">
+                                            </div>
+                                            <div style="width: 25%;">
+                                                <label class="form-label mb-1" style="color: #6c757d; font-size: 0.6rem;">販売価格(円)</label>
+                                                <div class="form-control form-control-sm bg-light" style="font-size: 0.7rem; color: #495057;" id="selling-price-jpy">¥0</div>
+                                            </div>
+                                            <div style="width: 25%;">
+                                                <label class="form-label mb-1" style="color: #6c757d; font-size: 0.6rem;">利益(円)</label>
+                                                <div class="form-control form-control-sm bg-light" style="font-size: 0.7rem; color: #495057;" id="actual-profit">¥0</div>
+                                            </div>
+                                            <div style="width: 25%;">
+                                                <label class="form-label mb-1" style="color: #6c757d; font-size: 0.6rem;">利益率(%)</label>
+                                                <div class="form-control form-control-sm bg-light" style="font-size: 0.7rem; color: #495057;" id="actual-profit-rate">0.00%</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 送料計算機 -->
+                    <div class="shipping-calculator" style="margin-top: 1.5rem;">
+                        <h4><i class="fas fa-th me-2"></i>送料計算機</h4>
+                        
+                        <!-- 物理重量計算セクション -->
+                        <div class="calculator-section">
+                            <div class="weight-formula">
+                                <div class="formula-row">
+                                    <div class="formula-item">
+                                        <label for="weight" class="formula-label">重量 (kg)</label>
+                                        <input type="number" class="formula-input" id="weight" step="0.1" min="0.1" max="25" placeholder="例: 1.5">
+                                    </div>
+                                    <div class="formula-separator">|</div>
+                                    <div class="formula-item country-item">
+                                        <label for="country" class="formula-label">配送先国</label>
+                                        <select class="formula-select" id="country">
+                                            <option value="us-mainland">アメリカ本土</option>
+                                            <option value="us-hawaii">ハワイ・アラスカ</option>
+                                            <option value="uk">イギリス</option>
+                                            <option value="germany">ドイツ</option>
+                                            <option value="australia">オーストラリア</option>
+                                            <option value="canada-mexico">カナダ・メキシコ</option>
+                                            <option value="china">中国</option>
+                                            <option value="hongkong">香港</option>
+                                            <option value="korea">韓国</option>
+                                            <option value="taiwan">台湾</option>
+                                            <option value="europe">ヨーロッパ</option>
+                                            <option value="vietnam">ベトナム</option>
+                                            <option value="singapore">シンガポール</option>
+                                            <option value="malaysia">マレーシア</option>
+                                            <option value="thailand">タイ</option>
+                                            <option value="philippines">フィリピン</option>
+                                            <option value="indonesia">インドネシア</option>
+                                        </select>
+                                    </div>
+                                    <div class="formula-item">
+                                        <label class="formula-label">&nbsp;</label>
+                                        <button class="btn btn-calculator-small" onclick="calculateShipping()">
+                                            <i class="fas fa-file-alt me-1"></i>計算
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 容積重量計算セクション -->
+                        <div class="calculator-section mt-1">
+                            <div class="volumetric-formula">
+                                <div class="formula-row">
+                                    <div class="formula-item">
+                                        <label for="length" class="formula-label">長さ(cm)</label>
+                                        <input type="text" class="formula-input dimension-input" id="length" placeholder="">
+                                    </div>
+                                    <div class="formula-operator">×</div>
+                                    <div class="formula-item">
+                                        <label for="width" class="formula-label">幅(cm)</label>
+                                        <input type="text" class="formula-input dimension-input" id="width" placeholder="">
+                                    </div>
+                                    <div class="formula-operator">×</div>
+                                    <div class="formula-item">
+                                        <label for="height" class="formula-label">高さ(cm)</label>
+                                        <input type="text" class="formula-input dimension-input" id="height" placeholder="">
+                                    </div>
+                                    <div class="formula-operator">÷</div>
+                                    <div class="formula-item">
+                                        <select class="formula-select" id="divisor">
+                                            <option value="5000">5000</option>
+                                            <option value="8000">8000</option>
+                                        </select>
+                                    </div>
+                                    <div class="formula-operator">=</div>
+                                    <div class="formula-item">
+                                        <label for="volumetric-weight" class="formula-label">容積重量(kg)</label>
+                                        <input type="number" class="formula-result" id="volumetric-weight" readonly placeholder="">
+                                    </div>
+                                    <div class="formula-separator">|</div>
+                                    <div class="formula-item country-item">
+                                        <label for="country2" class="formula-label">配送先国</label>
+                                        <select class="formula-select" id="country2">
+                                            <option value="us-mainland">アメリカ本土</option>
+                                            <option value="us-hawaii">ハワイ・アラスカ</option>
+                                            <option value="uk">イギリス</option>
+                                            <option value="germany">ドイツ</option>
+                                            <option value="australia">オーストラリア</option>
+                                            <option value="canada-mexico">カナダ・メキシコ</option>
+                                            <option value="china">中国</option>
+                                            <option value="hongkong">香港</option>
+                                            <option value="korea">韓国</option>
+                                            <option value="taiwan">台湾</option>
+                                            <option value="europe">ヨーロッパ</option>
+                                            <option value="vietnam">ベトナム</option>
+                                            <option value="singapore">シンガポール</option>
+                                            <option value="malaysia">マレーシア</option>
+                                            <option value="thailand">タイ</option>
+                                            <option value="philippines">フィリピン</option>
+                                            <option value="indonesia">インドネシア</option>
+                                        </select>
+                                    </div>
+                                    <div class="formula-item">
+                                        <label class="formula-label">&nbsp;</label>
+                                        <button class="btn btn-calculator-small" onclick="calculateVolumetricShipping()">
+                                            <i class="fas fa-file-alt me-1"></i>計算
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 計算結果表示エリア -->
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <div id="shipping-result" class="alert" style="display: none; background-color: #f8f9fa; border: 1px solid #e9ecef; color: #495057;">
+                                    <h6 style="font-size: 0.8rem; color: #6c757d; margin-bottom: 0.5rem;">重量計算結果</h6>
+                                    <p id="result-text"></p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div id="volumetric-result" class="alert" style="display: none; background-color: #f8f9fa; border: 1px solid #e9ecef; color: #495057;">
+                                    <h6 style="font-size: 0.8rem; color: #6c757d; margin-bottom: 0.5rem;">容積重量計算結果</h6>
+                                    <p id="volumetric-result-text"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 配送サービス別リンク -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header py-2" style="background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%); cursor: pointer;" onclick="toggleServices()">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <h6 class="mb-0" style="color: #2c5282; font-weight: 600; font-size: 0.9rem;">
+                                            <i class="fas fa-shipping-fast me-2"></i>配送サービス一覧
+                                        </h6>
+                                        <i class="fas fa-chevron-down" id="services-chevron" style="color: #2c5282; transition: transform 0.3s ease;"></i>
+                                    </div>
+                                </div>
+                                <div class="card-body py-2" id="services-content" style="display: none;">
+                                    <!-- CPASSサービス -->
+                                    <div class="d-flex align-items-center w-100 gap-1 mb-2">
+                                        <h6 class="mb-0 me-2" style="color: #6c757d; font-weight: normal; font-size: 0.9rem;">
+                                            <i class="fas fa-globe me-1" style="font-size: 0.8rem;"></i>CPASS
+                                        </h6>
+                                        <a href="/cpass_economy" class="btn flex-fill btn-sm" style="border-color: #a8e6a3; color: #4a7c59; background-color: transparent;">
+                                            Economy
+                                        </a>
+                                        <a href="/cpass_dhl" class="btn flex-fill btn-sm" style="border-color: #a8e6a3; color: #4a7c59; background-color: transparent;">
+                                            DHL
+                                        </a>
+                                        <a href="/cpass_ficp" class="btn flex-fill btn-sm" style="border-color: #a8e6a3; color: #4a7c59; background-color: transparent;">
+                                            Fedex FICP
+                                        </a>
+                                        <a href="/cpass_ip" class="btn flex-fill btn-sm" style="border-color: #a8e6a3; color: #4a7c59; background-color: transparent;">
+                                            FedEX IP
+                                        </a>
+                    </div>
+                    
+                                    <!-- ELOGIサービス -->
+                                    <div class="d-flex align-items-center w-100 gap-1">
+                                        <h6 class="mb-0 me-2" style="color: #6c757d; font-weight: normal; font-size: 0.9rem;">
+                                            <i class="fas fa-shipping-fast me-1" style="font-size: 0.8rem;"></i>ELOGI
+                                        </h6>
+                                        <a href="/elogi_dhl" class="btn flex-fill btn-sm" style="border-color: #f4a6c7; color: #8b4a6b; background-color: transparent;">
+                                            DHL
+                                        </a>
+                                        <a href="/elogi_fedex_ficp" class="btn flex-fill btn-sm" style="border-color: #f4a6c7; color: #8b4a6b; background-color: transparent;">
+                                            FedEx FICP
+                                        </a>
+                                        <a href="/elogi_fedex_ip" class="btn flex-fill btn-sm" style="border-color: #f4a6c7; color: #8b4a6b; background-color: transparent;">
+                                            FedEx IP
+                                        </a>
+                                        <a href="/elogi_fedex_ie" class="btn flex-fill btn-sm" style="border-color: #f4a6c7; color: #8b4a6b; background-color: transparent;">
+                                            FedEx IE
+                                        </a>
+                                        <a href="/elogi_ups" class="btn flex-fill btn-sm" style="border-color: #f4a6c7; color: #8b4a6b; background-color: transparent;">
+                                            UPS
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 梱包種類・配送ルール -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header py-2" style="background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%); cursor: pointer;" onclick="togglePackaging()">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <h6 class="mb-0" style="color: #2c5282; font-weight: 600; font-size: 0.9rem;">
+                                            <i class="fas fa-box me-2"></i>梱包種類・配送ルール
+                                        </h6>
+                                        <i class="fas fa-chevron-down" id="packaging-chevron" style="color: #2c5282; transition: transform 0.3s ease;"></i>
+                                    </div>
+                                </div>
+                                <div class="card-body py-3" id="packaging-content" style="display: none;">
+                                    <!-- タブナビゲーション -->
+                                    <ul class="nav nav-pills nav-fill mb-3" id="packaging-tabs" role="tablist">
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link active" id="cpass-tab" data-bs-toggle="pill" data-bs-target="#cpass-content" type="button" role="tab" style="font-size: 0.8rem; padding: 0.5rem 1rem;">
+                                                <i class="fas fa-globe me-1"></i>CPASS
+                                            </button>
+                                        </li>
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link" id="elogi-tab" data-bs-toggle="pill" data-bs-target="#elogi-content" type="button" role="tab" style="font-size: 0.8rem; padding: 0.5rem 1rem;">
+                                                <i class="fas fa-shipping-fast me-1"></i>ELOGI
+                                            </button>
+                                        </li>
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link" id="japanpost-tab" data-bs-toggle="pill" data-bs-target="#japanpost-content" type="button" role="tab" style="font-size: 0.8rem; padding: 0.5rem 1rem;">
+                                                <i class="fas fa-envelope me-1"></i>日本郵便
+                                            </button>
+                                        </li>
+                                    </ul>
+
+                                    <!-- タブコンテンツ -->
+                                    <div class="tab-content" id="packaging-tabContent">
+                                        <!-- CPASSタブ -->
+                                        <div class="tab-pane fade show active" id="cpass-content" role="tabpanel">
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-bordered" style="font-size: 0.6rem;">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th style="width: 12%;">キャリア</th>
+                                                            <th style="width: 15%;">サービスレベル</th>
+                                                            <th style="width: 12%;">配送日数</th>
+                                                            <th style="width: 12%;">梱包種類</th>
+                                                            <th style="width: 25%;">梱包材の詳細/ルール</th>
+                                                            <th style="width: 8%;">最大重量</th>
+                                                            <th style="width: 16%;">寸法</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <!-- FedEx International Priority -->
+                                                        <tr>
+                                                            <td rowspan="4" class="align-middle text-center fw-bold" style="background-color: #e8f5e8;">
+                                                                <i class="fas fa-plane me-1"></i>FedEx
+                                                            </td>
+                                                            <td rowspan="4" class="align-middle text-center fw-bold" style="background-color: #e8f5e8;">
+                                                                International Priority
+                                                            </td>
+                                                            <td rowspan="4" class="align-middle text-center" style="background-color: #e8f5e8;">
+                                                                約1-3日(米国)
+                                                            </td>
+                                                            <td class="text-center fw-bold">FICP</td>
+                                                            <td>
+                                                                • FedExチューブ (最低購求重量4Kg)<br>
+                                                                • FedEx small box (最低購求重量1Kg)<br>
+                                                                • FedEx midium box (最低購求重量1Kg)<br>
+                                                                • FedEx large box (最低購求重量1Kg)<br>
+                                                                • 自分で用意した箱 (最低購求重量0.5Kg)
+                                                            </td>
+                                                            <td class="text-center">68Kg</td>
+                                                            <td>長さ≤274cm<br>長さ+周囲≤330cm</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="text-center fw-bold">Envelope</td>
+                                                            <td>
+                                                                • フェデックス・エンベロープ<br>
+                                                                ※最大請求重量: 500g<br>
+                                                                ※高さ3.5cm超え → PAK送料適用
+                                                            </td>
+                                                            <td class="text-center">0.5Kg</td>
+                                                            <td>長さ≤33.5cm<br>幅≤23.5cm</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="text-center fw-bold">PAK</td>
+                                                            <td>
+                                                                • FedEx緩衝材入りバック<br>
+                                                                • FedExラージ・バック<br>
+                                                                • FedExエクストラ・ラージ・バック<br>
+                                                                ※最大請求重量2.5Kg<br>
+                                                                ※ラージバックは高さ上限12cm
+                                                            </td>
+                                                            <td class="text-center">2.5Kg</td>
+                                                            <td>長さ≤52.71cm<br>幅≤44.45cm</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="text-center fw-bold">Priority-IP</td>
+                                                            <td>
+                                                                • FedExチューブ (最低購求重量4Kg)<br>
+                                                                • FedEx small box (最低購求重量1Kg)<br>
+                                                                • FedEx midium box (最低購求重量1Kg)<br>
+                                                                • FedEx large box (最低購求重量1Kg)<br>
+                                                                • 自分で用意した箱 (最低購求重量0.5Kg)
+                                                            </td>
+                                                            <td class="text-center">68Kg</td>
+                                                            <td>長さ≤274cm<br>長さ+周囲≤330cm</td>
+                                                        </tr>
+                                                        <!-- FedEx International Economy -->
+                                                        <tr>
+                                                            <td rowspan="2" class="align-middle text-center fw-bold" style="background-color: #e8f4fd;">
+                                                                <i class="fas fa-truck me-1"></i>FedEx
+                                                            </td>
+                                                            <td rowspan="2" class="align-middle text-center fw-bold" style="background-color: #e8f4fd;">
+                                                                International Economy
+                                                            </td>
+                                                            <td rowspan="2" class="align-middle text-center" style="background-color: #e8f4fd;">
+                                                                約3-5日(米国)
+                                                            </td>
+                                                            <td class="text-center fw-bold">Economy-IE</td>
+                                                            <td>
+                                                                • FedExチューブ (最低購求重量4Kg)<br>
+                                                                • FedEx small box (最低購求重量1Kg)<br>
+                                                                • FedEx midium box (最低購求重量1Kg)<br>
+                                                                • FedEx large box (最低購求重量1Kg)<br>
+                                                                • 自分で用意した箱 (最低購求重量0.5Kg)
+                                                            </td>
+                                                            <td class="text-center">68Kg</td>
+                                                            <td>長さ≤274cm<br>長さ+周囲≤330cm</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="text-center fw-bold">Express Envelope</td>
+                                                            <td>エクスプレスエンベロープ (厚紙タイプA4サイズ)</td>
+                                                            <td class="text-center">0.3Kg</td>
+                                                            <td>長さ≤32cm<br>幅≤24cm<br>高さ≤1cm</td>
+                                                        </tr>
+                                                        <!-- DHL -->
+                                                        <tr>
+                                                            <td class="text-center fw-bold" style="background-color: #fff3cd;">
+                                                                <i class="fas fa-shipping-fast me-1"></i>DHL
+                                                            </td>
+                                                            <td class="text-center fw-bold" style="background-color: #fff3cd;">
+                                                                Express Worldwide
+                                                            </td>
+                                                            <td class="text-center" style="background-color: #fff3cd;">
+                                                                -
+                                                            </td>
+                                                            <td class="text-center fw-bold">自分で用意した箱</td>
+                                                            <td>自分で用意した箱 (最低購求重量0.5Kg)<br>※現在はAUのみ配送</td>
+                                                            <td class="text-center">-</td>
+                                                            <td>長さ≤120cm<br>幅≤80cm<br>高さ≤80cm</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                        <!-- ELOGIタブ -->
+                                        <div class="tab-pane fade" id="elogi-content" role="tabpanel">
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-bordered" style="font-size: 0.6rem;">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th style="width: 12%;">キャリア</th>
+                                                            <th style="width: 15%;">サービスレベル</th>
+                                                            <th style="width: 12%;">配送日数</th>
+                                                            <th style="width: 12%;">梱包種類</th>
+                                                            <th style="width: 25%;">梱包材の詳細/ルール</th>
+                                                            <th style="width: 8%;">最大重量</th>
+                                                            <th style="width: 16%;">寸法</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <!-- FedEx International Priority -->
+                                                        <tr>
+                                                            <td rowspan="3" class="align-middle text-center fw-bold" style="background-color: #f8e8f0;">
+                                                                <i class="fas fa-plane me-1"></i>FedEx
+                                                            </td>
+                                                            <td rowspan="3" class="align-middle text-center fw-bold" style="background-color: #f8e8f0;">
+                                                                International Priority
+                                                            </td>
+                                                            <td rowspan="3" class="align-middle text-center" style="background-color: #f8e8f0;">
+                                                                約1-3日(米国)
+                                                            </td>
+                                                            <td class="text-center fw-bold">Envelope</td>
+                                                            <td>
+                                                                • フェデックス・エンベロープ<br>
+                                                                ※最大請求重量: 500g<br>
+                                                                ※高さ3.5cm超え → PAK送料適用
+                                                            </td>
+                                                            <td class="text-center">0.5Kg</td>
+                                                            <td>長さ≤33.5cm<br>幅≤23.5cm</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="text-center fw-bold">PAK</td>
+                                                            <td>
+                                                                • FedEx緩衝材入りバック<br>
+                                                                • FedExラージ・バック<br>
+                                                                • FedExエクストラ・ラージ・バック<br>
+                                                                ※最大請求重量2.5Kg<br>
+                                                                ※ラージバックは高さ上限12cm
+                                                            </td>
+                                                            <td class="text-center">2.5Kg</td>
+                                                            <td>長さ≤52.71cm<br>幅≤44.45cm</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="text-center fw-bold">Priority-IP</td>
+                                                            <td>
+                                                                • FedExチューブ (最低購求重量4Kg)<br>
+                                                                • FedEx small box (最低購求重量1Kg)<br>
+                                                                • FedEx midium box (最低購求重量1Kg)<br>
+                                                                • FedEx large box (最低購求重量1Kg)<br>
+                                                                • 自分で用意した箱 (最低購求重量0.5Kg)
+                                                            </td>
+                                                            <td class="text-center">68Kg</td>
+                                                            <td>長さ≤274cm<br>長さ+周囲≤330cm</td>
+                                                        </tr>
+                                                        <!-- FedEx International Economy -->
+                                                        <tr>
+                                                            <td class="text-center fw-bold" style="background-color: #f0e6ff;">
+                                                                <i class="fas fa-truck me-1"></i>FedEx
+                                                            </td>
+                                                            <td class="text-center fw-bold" style="background-color: #f0e6ff;">
+                                                                International Economy
+                                                            </td>
+                                                            <td class="text-center" style="background-color: #f0e6ff;">
+                                                                約3-5日(米国)
+                                                            </td>
+                                                            <td class="text-center fw-bold">Economy-IE</td>
+                                                            <td>
+                                                                • FedExチューブ (最低購求重量4Kg)<br>
+                                                                • FedEx small box (最低購求重量1Kg)<br>
+                                                                • FedEx midium box (最低購求重量1Kg)<br>
+                                                                • FedEx large box (最低購求重量1Kg)<br>
+                                                                • 自分で用意した箱 (最低購求重量0.5Kg)
+                                                            </td>
+                                                            <td class="text-center">68Kg</td>
+                                                            <td>長さ≤274cm<br>長さ+周囲≤330cm</td>
+                                                        </tr>
+                                                        <!-- DHL -->
+                                                        <tr>
+                                                            <td class="text-center fw-bold" style="background-color: #fff3cd;">
+                                                                <i class="fas fa-shipping-fast me-1"></i>DHL
+                                                            </td>
+                                                            <td class="text-center fw-bold" style="background-color: #fff3cd;">
+                                                                Express Worldwide
+                                                            </td>
+                                                            <td class="text-center" style="background-color: #fff3cd;">
+                                                                -
+                                                            </td>
+                                                            <td class="text-center fw-bold">自分で用意した箱</td>
+                                                            <td>自分で用意した箱 (最低購求重量0.5Kg)<br>※現在はAUのみ配送</td>
+                                                            <td class="text-center">-</td>
+                                                            <td>長さ≤120cm<br>幅≤80cm<br>高さ≤80cm</td>
+                                                        </tr>
+                                                        <!-- UPS -->
+                                                        <tr>
+                                                            <td class="text-center fw-bold" style="background-color: #e6f7f0;">
+                                                                <i class="fas fa-box me-1"></i>UPS
+                                                            </td>
+                                                            <td class="text-center fw-bold" style="background-color: #e6f7f0;">
+                                                                Express
+                                                            </td>
+                                                            <td class="text-center" style="background-color: #e6f7f0;">
+                                                                最短1-3日
+                                                            </td>
+                                                            <td class="text-center fw-bold">自分で用意した箱</td>
+                                                            <td>UPS指定梱包資材使用</td>
+                                                            <td class="text-center">-</td>
+                                                            <td>最長辺+胴回り≤400cm<br>最長辺≤274cm</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                        <!-- 日本郵便タブ -->
+                                        <div class="tab-pane fade" id="japanpost-content" role="tabpanel">
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-bordered" style="font-size: 0.6rem;">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th style="width: 20%;">サービス名</th>
+                                                            <th style="width: 10%;">最大重量</th>
+                                                            <th style="width: 35%;">寸法制限</th>
+                                                            <th style="width: 35%;">詳細ルール</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td class="text-center fw-bold" style="background-color: #f8d7da;">
+                                                                <i class="fas fa-envelope me-1"></i>小形包装物<br>eパケットライト
+                                                            </td>
+                                                            <td class="text-center">2Kg</td>
+                                                            <td>
+                                                                <strong>巻物体:</strong><br>
+                                                                長さ21-90cm<br>
+                                                                長さ+2×直径30.4-104cm<br><br>
+                                                                <strong>巻物体以外:</strong><br>
+                                                                長さ≤60cm<br>
+                                                                長+幅+高≤90cm<br><br>
+                                                                <strong>最小寸法:</strong><br>
+                                                                14.8×10.5cm
+                                                            </td>
+                                                            <td>
+                                                                • 軽量小包に適したサービス<br>
+                                                                • 巻物体と巻物体以外で寸法ルールが異なる<br>
+                                                                • 追跡可能<br>
+                                                                • 国際郵便の基本サービス
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="text-center fw-bold" style="background-color: #d1ecf1;">
+                                                                <i class="fas fa-shipping-fast me-1"></i>EMS
+                                                            </td>
+                                                            <td class="text-center">30Kg</td>
+                                                            <td>
+                                                                最長辺≤1.5m<br>
+                                                                最長辺+胴回り≤3m
+                                                            </td>
+                                                            <td>
+                                                                • 国際スピード郵便<br>
+                                                                • 追跡可能<br>
+                                                                • 重量・寸法制限が緩い<br>
+                                                                • 高額商品にも対応<br>
+                                                                • 保険付きサービス
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // 国・地域マッピング
+        const countryMapping = {
+            'us-mainland': 'us-mainland',
+            'us-hawaii': 'us-hawaii', 
+            'uk': 'uk',
+            'germany': 'germany',
+            'australia': 'australia'
+        };
+
+        // 為替レート取得関数
+        async function fetchExchangeRate() {
+            try {
+                // 複数のAPIを試す
+                const apis = [
+                    'https://api.exchangerate-api.com/v4/latest/USD',
+                    'https://api.fixer.io/latest?base=USD&symbols=JPY',
+                    'https://api.currencylayer.com/live?access_key=YOUR_API_KEY&currencies=JPY&source=USD'
+                ];
+                
+                // 最初のAPIを試す
+                const response = await fetch(apis[0]);
+                const data = await response.json();
+                
+                if (data.rates && data.rates.JPY) {
+                    const rate = data.rates.JPY;
+                    document.getElementById('exchange-rate').textContent = rate.toFixed(3);
+                    return rate;
+                }
+            } catch (error) {
+                console.log('API取得に失敗、デフォルト値を使用:', error);
+            }
+            
+            // API取得に失敗した場合はデフォルト値を使用
+            const defaultRate = 146.488;
+            document.getElementById('exchange-rate').textContent = defaultRate.toFixed(3);
+            return defaultRate;
+        }
+
+        // 価格計算関数
+        function calculatePricing() {
+            console.log('計算関数が実行されました');
+            
+            // 入力値の検証
+            const purchasePriceElement = document.getElementById('purchase-price');
+            const shippingCostElement = document.getElementById('shipping-cost');
+            
+            console.log('要素の存在確認:', {
+                purchasePriceElement: !!purchasePriceElement,
+                shippingCostElement: !!shippingCostElement
+            });
+            
+            if (!purchasePriceElement || !shippingCostElement) {
+                console.error('必要な要素が見つかりません');
+                return;
+            }
+            
+            // 入力値を取得
+            const purchasePrice = parseFloat(document.getElementById('purchase-price').value.replace(/[¥,]/g, '')) || 0;
+            const shippingCost = parseFloat(document.getElementById('shipping-cost').value.replace(/[¥,]/g, '')) || 0;
+            const desiredProfitRate = parseFloat(document.getElementById('desired-profit-rate').value.replace('%', '')) || 0;
+            const exchangeRate = parseFloat(document.getElementById('exchange-rate').textContent) || 146.488;
+            const fvfRate = parseFloat(document.getElementById('fvf-rate').textContent.replace('%', '')) || 13.60;
+            const sellingPriceUsd = parseFloat(document.getElementById('selling-price-usd').value.replace(/[$]/g, '')) || 0;
+            
+            console.log('入力値:', { purchasePrice, shippingCost, desiredProfitRate, exchangeRate, fvfRate, sellingPriceUsd });
+            
+            // 手数料率の計算 (0.00135 + 0.02 + 0.136)
+            const totalFeeRateNormal = 0.00135 + 0.02 + (fvfRate / 100);
+            
+            // 通常計算（関税なし）
+            const desiredPriceUsd = ((purchasePrice * (desiredProfitRate / 100)) + purchasePrice + shippingCost) / (1 - totalFeeRateNormal) / exchangeRate;
+            
+            // 希望価格円計算
+            const desiredPriceJpy = desiredPriceUsd * exchangeRate;
+            
+            // 希望価格利益計算: 希望価格円 - 仕入れ価格 - (希望価格円 × (海外手数料 + payoneer + FVF)) - 送料
+            const desiredProfit = desiredPriceJpy - purchasePrice - (desiredPriceJpy * totalFeeRateNormal) - shippingCost;
+            
+            // 販売価格円計算
+            const sellingPriceJpy = sellingPriceUsd * exchangeRate;
+            
+            // 利益計算: 販売価格円 - 仕入れ価格 - (販売価格ドル × (海外手数料 + payoneer + FVF + 関税(販売価格ドルが100ドル以上のみ))) - 送料
+            const customsDutyRate = sellingPriceUsd > 100 ? 0.15 : 0; // 関税は100ドル以上のみ
+            const totalFeeRateForProfit = 0.00135 + 0.02 + (fvfRate / 100) + customsDutyRate;
+            const actualProfit = sellingPriceJpy - purchasePrice - (sellingPriceUsd * totalFeeRateForProfit * exchangeRate) - shippingCost;
+            
+            // 実際の利益率計算: 利益円 ÷ 仕入れ価格
+            const actualProfitRate = (actualProfit / purchasePrice) * 100;
+            
+            // 結果を表示
+            console.log('計算結果:', { desiredPriceUsd, desiredPriceJpy, desiredProfit, sellingPriceJpy, actualProfit, actualProfitRate });
+            
+            document.getElementById('desired-price-usd').textContent = '$' + desiredPriceUsd.toFixed(2);
+            document.getElementById('desired-price-jpy').textContent = '¥' + Math.round(desiredPriceJpy).toLocaleString();
+            document.getElementById('desired-profit').textContent = '¥' + Math.round(desiredProfit).toLocaleString();
+            document.getElementById('selling-price-jpy').textContent = '¥' + Math.round(sellingPriceJpy).toLocaleString();
+            document.getElementById('actual-profit').textContent = '¥' + Math.round(actualProfit).toLocaleString();
+            document.getElementById('actual-profit-rate').textContent = actualProfitRate.toFixed(2) + '%';
+        }
+        
+        // イベントリスナーを追加
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 為替レートを取得
+            await fetchExchangeRate();
+            
+            // 入力フィールドを空欄に初期化
+            document.getElementById('purchase-price').value = '';
+            document.getElementById('shipping-cost').value = '';
+            
+            // 既存のイベントリスナーを削除（念のため）
+            const purchasePriceInput = document.getElementById('purchase-price');
+            const shippingCostInput = document.getElementById('shipping-cost');
+            const desiredProfitRateInput = document.getElementById('desired-profit-rate');
+            const sellingPriceUsdInput = document.getElementById('selling-price-usd');
+            
+            // 新しい要素に置き換えてイベントリスナーを完全に削除
+            const newPurchasePriceInput = purchasePriceInput.cloneNode(true);
+            const newShippingCostInput = shippingCostInput.cloneNode(true);
+            const newDesiredProfitRateInput = desiredProfitRateInput.cloneNode(true);
+            const newSellingPriceUsdInput = sellingPriceUsdInput.cloneNode(true);
+            
+            purchasePriceInput.parentNode.replaceChild(newPurchasePriceInput, purchasePriceInput);
+            shippingCostInput.parentNode.replaceChild(newShippingCostInput, shippingCostInput);
+            desiredProfitRateInput.parentNode.replaceChild(newDesiredProfitRateInput, desiredProfitRateInput);
+            sellingPriceUsdInput.parentNode.replaceChild(newSellingPriceUsdInput, sellingPriceUsdInput);
+            
+            // 初期計算は実行しない
+            // calculatePricing();
+        });
+
+        // 関税込み計算関数
+        function calculateWithDuty() {
+            console.log('関税込み計算が実行されました');
+            
+            // 入力値を取得
+            const purchasePrice = parseFloat(document.getElementById('purchase-price').value.replace(/[¥,]/g, '')) || 0;
+            const shippingCost = parseFloat(document.getElementById('shipping-cost').value.replace(/[¥,]/g, '')) || 0;
+            const desiredProfitRate = parseFloat(document.getElementById('desired-profit-rate').value.replace('%', '')) || 0;
+            const exchangeRate = parseFloat(document.getElementById('exchange-rate').textContent) || 146.488;
+            const fvfRate = parseFloat(document.getElementById('fvf-rate').textContent.replace('%', '')) || 13.60;
+            
+            // 関税込み手数料率の計算 (0.00135 + 0.02 + 0.136 + 0.15)
+            const totalFeeRateWithDuty = 0.00135 + 0.02 + (fvfRate / 100) + 0.15;
+            
+            // 関税込み希望価格ドル計算
+            const desiredPriceUsd = ((purchasePrice * (desiredProfitRate / 100)) + purchasePrice + shippingCost) / (1 - totalFeeRateWithDuty) / exchangeRate;
+            
+            // 希望価格円計算
+            const desiredPriceJpy = desiredPriceUsd * exchangeRate;
+            
+            // 希望価格利益計算（関税込み）
+            const desiredProfit = desiredPriceJpy - purchasePrice - (desiredPriceJpy * totalFeeRateWithDuty) - shippingCost;
+            
+            // 結果を表示
+            document.getElementById('desired-price-usd').textContent = '$' + desiredPriceUsd.toFixed(2);
+            document.getElementById('desired-price-jpy').textContent = '¥' + Math.round(desiredPriceJpy).toLocaleString();
+            document.getElementById('desired-profit').textContent = '¥' + Math.round(desiredProfit).toLocaleString();
+            
+            console.log('関税込み計算結果:', { desiredPriceUsd, desiredPriceJpy, desiredProfit });
+        }
+
+        // 利益計算関数
+        function calculateProfit() {
+            console.log('利益計算が実行されました');
+            
+            // 入力値を取得
+            const purchasePrice = parseFloat(document.getElementById('purchase-price').value.replace(/[¥,]/g, '')) || 0;
+            const shippingCost = parseFloat(document.getElementById('shipping-cost').value.replace(/[¥,]/g, '')) || 0;
+            const exchangeRate = parseFloat(document.getElementById('exchange-rate').textContent) || 146.488;
+            const fvfRate = parseFloat(document.getElementById('fvf-rate').textContent.replace('%', '')) || 13.60;
+            const sellingPriceUsd = parseFloat(document.getElementById('selling-price-usd').value.replace(/[$]/g, '')) || 0;
+            
+            // 販売価格円計算
+            const sellingPriceJpy = sellingPriceUsd * exchangeRate;
+            
+            // 利益計算: 販売価格円 - 仕入れ価格 - (販売価格ドル × (海外手数料 + payoneer + FVF + 関税(販売価格ドルが100ドル以上のみ))) - 送料
+            const customsDutyRate = sellingPriceUsd > 100 ? 0.15 : 0; // 関税は100ドル以上のみ
+            const totalFeeRateForProfit = 0.00135 + 0.02 + (fvfRate / 100) + customsDutyRate;
+            const actualProfit = sellingPriceJpy - purchasePrice - (sellingPriceUsd * totalFeeRateForProfit * exchangeRate) - shippingCost;
+            
+            // 実際の利益率計算: 利益円 ÷ 仕入れ価格
+            const actualProfitRate = (actualProfit / purchasePrice) * 100;
+            
+            // 結果を表示
+            document.getElementById('selling-price-jpy').textContent = '¥' + Math.round(sellingPriceJpy).toLocaleString();
+            document.getElementById('actual-profit').textContent = '¥' + Math.round(actualProfit).toLocaleString();
+            document.getElementById('actual-profit-rate').textContent = actualProfitRate.toFixed(2) + '%';
+            
+            console.log('利益計算結果:', { sellingPriceJpy, actualProfit, actualProfitRate });
+        }
+
+        // CPASS送料データ
+        const cpassRates = {
+            'us-mainland': {
+                0.1: 1288, 0.2: 1435, 0.3: 1660, 0.4: 1867, 0.5: 2163,
+                0.6: 2333, 0.7: 2437, 0.8: 2838, 0.9: 2961, 1.0: 3171,
+                1.1: 3293, 1.2: 3413, 1.3: 3534, 1.4: 3889, 1.5: 4007,
+                1.6: 4132, 1.7: 4248, 1.8: 4373, 1.9: 5309, 2.0: 5507,
+                2.5: 5861, 3.0: 6650, 3.5: 7306, 4.0: 8089, 4.5: 9592,
+                5.0: 12320, 5.5: 13125, 6.0: 14002, 6.5: 14868, 7.0: 15969,
+                7.5: 16861, 8.0: 17738, 8.5: 18440, 9.0: 19060, 9.5: 20061,
+                10.0: 20621, 10.5: 21290, 11.0: 21907, 11.5: 22643, 12.0: 23309,
+                12.5: 24031, 13.0: 24639, 13.5: 25257, 14.0: 26112, 14.5: 26460,
+                15.0: 27287, 15.5: 27989, 16.0: 29556, 16.5: 30214, 17.0: 30970,
+                17.5: 31706, 18.0: 32447, 18.5: 33052, 19.0: 33814, 19.5: 34583,
+                20.0: 35644, 20.5: 36388, 21.0: 37197, 21.5: 37952, 22.0: 38702,
+                22.5: 39482, 23.0: 40442, 23.5: 41038, 24.0: 41662, 24.5: 42393,
+                25.0: 43003
+            },
+            'us-hawaii': {
+                0.1: 1365, 0.2: 1551, 0.3: 1896, 0.4: 2232, 0.5: 2753,
+                0.6: 2939, 0.7: 3043, 0.8: 3512, 0.9: 3636, 1.0: 4280,
+                1.1: 4402, 1.2: 4521, 1.3: 4643, 1.4: 5342, 1.5: 5460,
+                1.6: 5585, 1.7: 5702, 1.8: 5826, 1.9: 5886, 2.0: 6095,
+                2.5: 6374, 3.0: 7335, 3.5: 8252, 4.0: 9140, 4.5: 10476,
+                5.0: 12320, 5.5: 13125, 6.0: 14002, 6.5: 14868, 7.0: 16479,
+                7.5: 17224, 8.0: 17957, 8.5: 18687, 9.0: 19376, 9.5: 20105,
+                10.0: 21030, 10.5: 21763, 11.0: 22416, 11.5: 23226, 12.0: 24088,
+                12.5: 24966, 13.0: 25793, 13.5: 26645, 14.0: 27752, 14.5: 28350,
+                15.0: 29565
+            },
+            'uk': {
+                0.1: 985, 0.2: 1120, 0.3: 1255, 0.4: 1390, 0.5: 1525,
+                0.6: 1660, 0.7: 1795, 0.8: 1930, 0.9: 2065, 1.0: 2352,
+                1.1: 2487, 1.2: 2622, 1.3: 2757, 1.4: 2892, 1.5: 3027,
+                1.6: 3162, 1.7: 3297, 1.8: 3432, 1.9: 3567, 2.0: 3702,
+                2.5: 4100, 3.0: 4500, 3.5: 4900, 4.0: 5300, 4.5: 5700,
+                5.0: 8201, 5.5: 8700, 6.0: 9200, 6.5: 9700, 7.0: 10200,
+                7.5: 10700, 8.0: 11200, 8.5: 11700, 9.0: 12200, 9.5: 12700,
+                10.0: 15198, 10.5: 15700, 11.0: 16200, 11.5: 16700, 12.0: 17200,
+                12.5: 17700, 13.0: 18200, 13.5: 18700, 14.0: 19200, 14.5: 19700,
+                15.0: 20200, 15.5: 20700, 16.0: 21200, 16.5: 21700, 17.0: 22200,
+                17.5: 22700, 18.0: 23200, 18.5: 23700, 19.0: 24200, 19.5: 24700,
+                20.0: 25200, 20.5: 25700, 21.0: 26200, 21.5: 26700, 22.0: 27200,
+                22.5: 27700, 23.0: 28200, 23.5: 28700, 24.0: 29200, 24.5: 29700,
+                25.0: 39281
+            },
+            'germany': {
+                0.1: 1403, 0.2: 1500, 0.3: 1600, 0.4: 1700, 0.5: 1800,
+                0.6: 1900, 0.7: 2000, 0.8: 2100, 0.9: 2200, 1.0: 2387,
+                1.1: 2500, 1.2: 2600, 1.3: 2700, 1.4: 2800, 1.5: 2900,
+                1.6: 3000, 1.7: 3100, 1.8: 3200, 1.9: 3300, 2.0: 3400,
+                2.5: 3800, 3.0: 4200, 3.5: 4600, 4.0: 5000, 4.5: 5400,
+                5.0: 7900, 5.5: 8300, 6.0: 8700, 6.5: 9100, 7.0: 9500,
+                7.5: 9900, 8.0: 10300, 8.5: 10700, 9.0: 11100, 9.5: 11500,
+                10.0: 14495, 10.5: 14900, 11.0: 15300, 11.5: 15700, 12.0: 16100,
+                12.5: 16500, 13.0: 16900, 13.5: 17300, 14.0: 17700, 14.5: 18100,
+                15.0: 18500, 15.5: 18900, 16.0: 19300, 16.5: 19700, 17.0: 20100,
+                17.5: 20500, 18.0: 20900, 18.5: 21300, 19.0: 21700, 19.5: 22100,
+                20.0: 22500, 20.5: 22900, 21.0: 23300, 21.5: 23700, 22.0: 24100,
+                22.5: 24500, 23.0: 24900, 23.5: 25300, 24.0: 25700, 24.5: 26100,
+                25.0: 32037
+            },
+            'australia': {
+                0.1: 1199, 0.2: 1300, 0.3: 1400, 0.4: 1500, 0.5: 1600,
+                0.6: 1700, 0.7: 1800, 0.8: 1900, 0.9: 2000, 1.0: 2171,
+                1.1: 2300, 1.2: 2400, 1.3: 2500, 1.4: 2600, 1.5: 2700,
+                1.6: 2800, 1.7: 2900, 1.8: 3000, 1.9: 3100, 2.0: 3200,
+                2.5: 3500, 3.0: 3800, 3.5: 4100, 4.0: 4400, 4.5: 4700,
+                5.0: 5555, 5.5: 5800, 6.0: 6000, 6.5: 6200, 7.0: 6400,
+                7.5: 6600, 8.0: 6800, 8.5: 7000, 9.0: 7200, 9.5: 7400,
+                10.0: 9002, 10.5: 9200, 11.0: 9400, 11.5: 9600, 12.0: 9800,
+                12.5: 10000, 13.0: 10200, 13.5: 10400, 14.0: 10600, 14.5: 10800,
+                15.0: 11000, 15.5: 11200, 16.0: 11400, 16.5: 11600, 17.0: 11800,
+                17.5: 12000, 18.0: 12200, 18.5: 12400, 19.0: 12600, 19.5: 12800,
+                20.0: 13000, 20.5: 13200, 21.0: 13400, 21.5: 13600, 22.0: 13800,
+                22.5: 14000, 23.0: 14200, 23.5: 14400, 24.0: 14600, 24.5: 14800,
+                25.0: 17808
+            }
+        };
+
+        // ELOGI送料データ（FedEx FICP）
+        const elogiFicpRates = {
+            'us-mainland': {
+                0.5: 2163, 1.0: 3171, 1.5: 4007, 2.0: 5507, 2.5: 5861,
+                3.0: 6650, 3.5: 7306, 4.0: 8089, 4.5: 9592, 5.0: 12320,
+                5.5: 13125, 6.0: 14002, 6.5: 14868, 7.0: 15969, 7.5: 16861,
+                8.0: 17738, 8.5: 18440, 9.0: 19060, 9.5: 20061, 10.0: 20621,
+                10.5: 21290, 11.0: 21907, 11.5: 22643, 12.0: 23309, 12.5: 24031,
+                13.0: 24639, 13.5: 25257, 14.0: 26112, 14.5: 26460, 15.0: 27287,
+                15.5: 27989, 16.0: 29556, 16.5: 30214, 17.0: 30970, 17.5: 31706,
+                18.0: 32447, 18.5: 33052, 19.0: 33814, 19.5: 34583, 20.0: 35644,
+                20.5: 36388, 21.0: 37197, 21.5: 37952, 22.0: 38702, 22.5: 39482,
+                23.0: 40442, 23.5: 41038, 24.0: 41662, 24.5: 42393, 25.0: 43003
+            },
+            'us-hawaii': {
+                0.5: 2753, 1.0: 4280, 1.5: 5460, 2.0: 6095, 2.5: 6374,
+                3.0: 7335, 3.5: 8252, 4.0: 9140, 4.5: 10476, 5.0: 12320,
+                5.5: 13125, 6.0: 14002, 6.5: 14868, 7.0: 16479, 7.5: 17224,
+                8.0: 17957, 8.5: 18687, 9.0: 19376, 9.5: 20105, 10.0: 21030,
+                10.5: 21763, 11.0: 22416, 11.5: 23226, 12.0: 24088, 12.5: 24966,
+                13.0: 25793, 13.5: 26645, 14.0: 27752, 14.5: 28350, 15.0: 29565
+            },
+            'uk': {
+                0.5: 1525, 1.0: 2352, 1.5: 3027, 2.0: 3702, 2.5: 4100,
+                3.0: 4500, 3.5: 4900, 4.0: 5300, 4.5: 5700, 5.0: 8201,
+                5.5: 8700, 6.0: 9200, 6.5: 9700, 7.0: 10200, 7.5: 10700,
+                8.0: 11200, 8.5: 11700, 9.0: 12200, 9.5: 12700, 10.0: 15198,
+                10.5: 15700, 11.0: 16200, 11.5: 16700, 12.0: 17200, 12.5: 17700,
+                13.0: 18200, 13.5: 18700, 14.0: 19200, 14.5: 19700, 15.0: 20200,
+                15.5: 20700, 16.0: 21200, 16.5: 21700, 17.0: 22200, 17.5: 22700,
+                18.0: 23200, 18.5: 23700, 19.0: 24200, 19.5: 24700, 20.0: 25200,
+                20.5: 25700, 21.0: 26200, 21.5: 26700, 22.0: 27200, 22.5: 27700,
+                23.0: 28200, 23.5: 28700, 24.0: 29200, 24.5: 29700, 25.0: 39281
+            },
+            'germany': {
+                0.5: 1800, 1.0: 2387, 1.5: 2900, 2.0: 3400, 2.5: 3800,
+                3.0: 4200, 3.5: 4600, 4.0: 5000, 4.5: 5400, 5.0: 7900,
+                5.5: 8300, 6.0: 8700, 6.5: 9100, 7.0: 9500, 7.5: 9900,
+                8.0: 10300, 8.5: 10700, 9.0: 11100, 9.5: 11500, 10.0: 14495,
+                10.5: 14900, 11.0: 15300, 11.5: 15700, 12.0: 16100, 12.5: 16500,
+                13.0: 16900, 13.5: 17300, 14.0: 17700, 14.5: 18100, 15.0: 18500,
+                15.5: 18900, 16.0: 19300, 16.5: 19700, 17.0: 20100, 17.5: 20500,
+                18.0: 20900, 18.5: 21300, 19.0: 21700, 19.5: 22100, 20.0: 22500,
+                20.5: 22900, 21.0: 23300, 21.5: 23700, 22.0: 24100, 22.5: 24500,
+                23.0: 24900, 23.5: 25300, 24.0: 25700, 24.5: 26100, 25.0: 32037
+            },
+            'australia': {
+                0.5: 1600, 1.0: 2171, 1.5: 2700, 2.0: 3200, 2.5: 3500,
+                3.0: 3800, 3.5: 4100, 4.0: 4400, 4.5: 4700, 5.0: 5555,
+                5.5: 5800, 6.0: 6000, 6.5: 6200, 7.0: 6400, 7.5: 6600,
+                8.0: 6800, 8.5: 7000, 9.0: 7200, 9.5: 7400, 10.0: 9002,
+                10.5: 9200, 11.0: 9400, 11.5: 9600, 12.0: 9800, 12.5: 10000,
+                13.0: 10200, 13.5: 10400, 14.0: 10600, 14.5: 10800, 15.0: 11000,
+                15.5: 11200, 16.0: 11400, 16.5: 11600, 17.0: 11800, 17.5: 12000,
+                18.0: 12200, 18.5: 12400, 19.0: 12600, 19.5: 12800, 20.0: 13000,
+                20.5: 13200, 21.0: 13400, 21.5: 13600, 22.0: 13800, 22.5: 14000,
+                23.0: 14200, 23.5: 14400, 24.0: 14600, 24.5: 14800, 25.0: 17808
+            }
+        };
+
+        // サービス名マッピング
+        const serviceNames = {
+            'cpass': 'CPASS',
+            'elogi-ficp': 'ELOGI FedEx FICP'
+        };
+
+        function calculateShipping() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const country = document.getElementById('country').value;
+            const resultDiv = document.getElementById('shipping-result');
+            const resultText = document.getElementById('result-text');
+
+            if (!weight || weight <= 0) {
+                alert('重量を正しく入力してください。');
+                return;
+            }
+
+            // 全サービスの送料を計算
+            const allRates = [];
+            
+            // CPASS送料を計算
+            const cpassRatesForCountry = cpassRates[country];
+            if (cpassRatesForCountry) {
+                const cpassCost = findClosestRate(cpassRatesForCountry, weight);
+                if (cpassCost) {
+                    allRates.push({
+                        service: 'CPASS ECONOMY',
+                        cost: cpassCost.cost,
+                        weight: cpassCost.weight
+                    });
+                }
+            }
+
+            // ELOGI FedEx FICP送料を計算
+            const elogiFicpRatesForCountry = elogiFicpRates[country];
+            if (elogiFicpRatesForCountry) {
+                const elogiCost = findClosestRate(elogiFicpRatesForCountry, weight);
+                if (elogiCost) {
+                    allRates.push({
+                        service: 'ELOGI FedEx FICP',
+                        cost: elogiCost.cost,
+                        weight: elogiCost.weight
+                    });
+                }
+            }
+
+            if (allRates.length === 0) {
+                alert('選択された国・地域の送料データが見つかりません。');
+                return;
+            }
+
+            // 送料でソート（安い順）
+            allRates.sort((a, b) => a.cost - b.cost);
+
+            // 最安の3つを取得
+            const top3 = allRates.slice(0, 3);
+
+            const countryNames = {
+                'us-mainland': 'アメリカ本土',
+                'us-hawaii': 'アメリカ ハワイ・アラスカ',
+                'uk': 'イギリス',
+                'germany': 'ドイツ',
+                'australia': 'オーストラリア'
+            };
+
+            let resultHTML = `
+                <strong>重量:</strong> ${weight} kg<br>
+                <strong>配送先:</strong> ${countryNames[country]}<br><br>
+                <strong>最安送料ランキング:</strong><br>
+            `;
+
+            top3.forEach((rate, index) => {
+                const rank = index + 1;
+                const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
+                resultHTML += `
+                    ${medal} <strong>${rank}位:</strong> ${rate.service} - <span class="price-highlight">¥${rate.cost.toLocaleString()}</span><br>
+                    <small class="text-muted">※ ${rate.weight} kg の料金を適用</small><br>
+                `;
+            });
+
+            resultText.innerHTML = resultHTML;
+            resultDiv.style.display = 'block';
+        }
+
+        // 最も近い重量の送料を取得するヘルパー関数
+        function findClosestRate(rates, targetWeight) {
+            // 1kg以上の場合は0.5kg刻みに切り上げ
+            let roundedWeight = targetWeight;
+            if (targetWeight >= 1.0) {
+                const decimal = targetWeight - Math.floor(targetWeight);
+                if (decimal > 0) {
+                    // 小数点がある場合は0.5kg刻みで切り上げ
+                    roundedWeight = Math.floor(targetWeight) + 0.5;
+                }
+            }
+
+            let closestWeight = null;
+            let minDiff = Infinity;
+
+            Object.keys(rates).forEach(rateWeight => {
+                const diff = Math.abs(parseFloat(rateWeight) - roundedWeight);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closestWeight = rateWeight;
+                }
+            });
+
+            if (closestWeight !== null) {
+                return {
+                    cost: rates[closestWeight],
+                    weight: closestWeight
+                };
+            }
+            return null;
+        }
+
+        function calculateVolumetricWeight() {
+            const length = parseFloat(document.getElementById('length').value);
+            const width = parseFloat(document.getElementById('width').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const divisor = parseFloat(document.getElementById('divisor').value);
+            const volumetricWeightInput = document.getElementById('volumetric-weight');
+
+            if (!length || !width || !height || length <= 0 || width <= 0 || height <= 0) {
+                volumetricWeightInput.value = '';
+                return;
+            }
+
+            const volumetricWeight = (length * width * height) / divisor;
+            volumetricWeightInput.value = volumetricWeight.toFixed(2);
+        }
+
+        function calculateVolumetricShipping() {
+            const length = parseFloat(document.getElementById('length').value);
+            const width = parseFloat(document.getElementById('width').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const country = document.getElementById('country2').value;
+            const resultDiv = document.getElementById('volumetric-result');
+            const resultText = document.getElementById('volumetric-result-text');
+
+            if (!length || !width || !height || length <= 0 || width <= 0 || height <= 0) {
+                alert('寸法を正しく入力してください。');
+                return;
+            }
+
+            // 容積重量を計算
+            const divisor = parseFloat(document.getElementById('divisor').value);
+            const volumetricWeight = (length * width * height) / divisor;
+            document.getElementById('volumetric-weight').value = volumetricWeight.toFixed(2);
+
+            // 全サービスの送料を計算
+            const allRates = [];
+            
+            // CPASS送料を計算
+            const cpassRatesForCountry = cpassRates[country];
+            if (cpassRatesForCountry) {
+                const cpassCost = findClosestRate(cpassRatesForCountry, volumetricWeight);
+                if (cpassCost) {
+                    allRates.push({
+                        service: 'CPASS ECONOMY',
+                        cost: cpassCost.cost,
+                        weight: cpassCost.weight
+                    });
+                }
+            }
+
+            // ELOGI FedEx FICP送料を計算
+            const elogiFicpRatesForCountry = elogiFicpRates[country];
+            if (elogiFicpRatesForCountry) {
+                const elogiCost = findClosestRate(elogiFicpRatesForCountry, volumetricWeight);
+                if (elogiCost) {
+                    allRates.push({
+                        service: 'ELOGI FedEx FICP',
+                        cost: elogiCost.cost,
+                        weight: elogiCost.weight
+                    });
+                }
+            }
+
+            if (allRates.length === 0) {
+                alert('選択された国・地域の送料データが見つかりません。');
+                return;
+            }
+
+            // 送料でソート（安い順）
+            allRates.sort((a, b) => a.cost - b.cost);
+
+            // 最安の3つを取得
+            const top3 = allRates.slice(0, 3);
+
+            const countryNames = {
+                'us-mainland': 'アメリカ本土',
+                'us-hawaii': 'アメリカ ハワイ・アラスカ',
+                'uk': 'イギリス',
+                'germany': 'ドイツ',
+                'australia': 'オーストラリア'
+            };
+
+            let resultHTML = `
+                <strong>寸法:</strong> ${length} × ${width} × ${height} cm<br>
+                <strong>容積重量:</strong> ${volumetricWeight.toFixed(2)} kg<br>
+                <strong>配送先:</strong> ${countryNames[country]}<br><br>
+                <strong>最安送料ランキング:</strong><br>
+            `;
+
+            top3.forEach((rate, index) => {
+                const rank = index + 1;
+                const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
+                resultHTML += `
+                    ${medal} <strong>${rank}位:</strong> ${rate.service} - <span class="price-highlight">¥${rate.cost.toLocaleString()}</span><br>
+                    <small class="text-muted">※ ${rate.weight} kg の料金を適用</small><br>
+                `;
+            });
+
+            resultText.innerHTML = resultHTML;
+            resultDiv.style.display = 'block';
+        }
+
+        // 配送サービス一覧の折りたたみ機能
+        function toggleServices() {
+            const content = document.getElementById('services-content');
+            const chevron = document.getElementById('services-chevron');
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                chevron.style.transform = 'rotate(180deg)';
+            } else {
+                content.style.display = 'none';
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // 梱包種類・配送ルールの折りたたみ機能
+        function togglePackaging() {
+            const content = document.getElementById('packaging-content');
+            const chevron = document.getElementById('packaging-chevron');
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                chevron.style.transform = 'rotate(180deg)';
+            } else {
+                content.style.display = 'none';
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // 寸法入力時に容積重量を自動計算
+        document.addEventListener('DOMContentLoaded', function() {
+            const lengthInput = document.getElementById('length');
+            const widthInput = document.getElementById('width');
+            const heightInput = document.getElementById('height');
+            const divisorSelect = document.getElementById('divisor');
+
+            [lengthInput, widthInput, heightInput].forEach(input => {
+                input.addEventListener('input', function() {
+                    // 数字以外の文字を除去
+                    this.value = this.value.replace(/[^0-9.]/g, '');
+                    calculateVolumetricWeight();
+                });
+            });
+
+            // 除数変更時も再計算
+            divisorSelect.addEventListener('change', calculateVolumetricWeight);
+        });
+    </script>
+</body>
+</html>

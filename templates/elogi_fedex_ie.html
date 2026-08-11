@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELOGI FedEx IE 送料一覧</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e8f4fd 0%, #f0f8ff 50%, #e6f3ff 100%);
+            color: #4a5568;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, #a8d8ff 0%, #b8e6ff 100%) !important;
+            border-bottom: 2px solid #87ceeb;
+            box-shadow: 0 2px 10px rgba(135, 206, 235, 0.2);
+        }
+        
+        .navbar-brand {
+            color: #2c5282 !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            border-right: 2px solid #b8e6ff;
+            min-height: calc(100vh - 80px);
+            padding: 2rem 0;
+            box-shadow: 2px 0 10px rgba(135, 206, 235, 0.1);
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-nav li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-nav a {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: #2c5282;
+            text-decoration: none;
+            border-radius: 0 25px 25px 0;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-nav a:hover {
+            background: linear-gradient(90deg, #b8e6ff 0%, #a8d8ff 100%);
+            color: #1a365d;
+            transform: translateX(5px);
+            border-left-color: #87ceeb;
+            text-decoration: none;
+        }
+        
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, #87ceeb 0%, #5f9ea0 100%);
+            color: white;
+            border-left-color: #2c5282;
+        }
+        
+        .sidebar-nav i {
+            width: 20px;
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            padding: 0.8rem;
+        }
+        
+        .shipping-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #b8e6ff;
+            border-radius: 10px;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 16px rgba(135, 206, 235, 0.1);
+        }
+        
+        .shipping-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #2c5282 0%, #5f9ea0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        
+        .shipping-table {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(135, 206, 235, 0.1);
+            font-size: 0.7rem;
+            table-layout: fixed;
+            width: 100%;
+        }
+        
+        .shipping-table th:nth-child(1) { width: 8%; }
+        .shipping-table th:nth-child(2) { width: 5%; }
+        .shipping-table th:nth-child(3) { width: 5%; }
+        .shipping-table th:nth-child(4) { width: 5%; }
+        .shipping-table th:nth-child(5) { width: 5%; }
+        .shipping-table th:nth-child(6) { width: 5%; }
+        .shipping-table th:nth-child(7) { width: 5%; }
+        .shipping-table th:nth-child(8) { width: 5%; }
+        .shipping-table th:nth-child(9) { width: 5%; }
+        .shipping-table th:nth-child(10) { width: 5%; }
+        .shipping-table th:nth-child(11) { width: 5%; }
+        .shipping-table th:nth-child(12) { width: 5%; }
+        .shipping-table th:nth-child(13) { width: 5%; }
+        .shipping-table th:nth-child(14) { width: 5%; }
+        .shipping-table th:nth-child(15) { width: 5%; }
+        .shipping-table th:nth-child(16) { width: 5%; }
+        .shipping-table th:nth-child(17) { width: 5%; }
+        .shipping-table th:nth-child(18) { width: 5%; }
+        
+        .shipping-table th {
+            background: linear-gradient(135deg, #b8e6ff 0%, #a8d8ff 100%);
+            color: #2c5282;
+            font-weight: bold;
+            border: none;
+            padding: 0.3rem 0.2rem;
+            font-size: 0.65rem;
+            text-align: center;
+            white-space: nowrap;
+        }
+        
+        .shipping-table th:first-child {
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .shipping-table th[data-bs-toggle="tooltip"] {
+            cursor: help;
+            position: relative;
+        }
+        
+        .tooltip-inner {
+            max-width: 300px;
+            text-align: left;
+            font-size: 0.75rem;
+        }
+        
+        .shipping-table td {
+            border: 1px solid #b8e6ff;
+            padding: 0.3rem 0.2rem;
+            vertical-align: middle;
+            font-size: 0.7rem;
+            text-align: center;
+        }
+        
+        .shipping-table td:first-child {
+            font-weight: 600;
+            text-align: left;
+            padding-left: 0.4rem;
+        }
+        
+        .shipping-table tr:hover {
+            background: rgba(184, 230, 255, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+                border-right: none;
+                border-bottom: 2px solid #b8e6ff;
+            }
+            
+            .sidebar-nav a {
+                border-radius: 25px;
+                border-left: none;
+                border-bottom: 2px solid transparent;
+            }
+            
+            .sidebar-nav a:hover {
+                transform: translateY(-2px);
+            }
+            
+            .shipping-table {
+                font-size: 0.6rem;
+            }
+            
+            .shipping-table th,
+            .shipping-table td {
+                padding: 0.3rem 0.2rem;
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ナビゲーションバー -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shopping-cart me-2"></i>
+                eBay自動出品システム
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 左サイドバー -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <ul class="sidebar-nav">
+                    <li>
+                        <a href="/news">
+                            <i class="fas fa-link"></i>
+                            リンク集
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/bulk_search">
+                            <i class="fas fa-globe"></i>
+                            一括検索
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/shipping">
+                            <i class="fas fa-shipping-fast"></i>
+                            価格設定
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/listing">
+                            <i class="fas fa-tags"></i>
+                            eBay出品
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/inventory">
+                            <i class="fas fa-boxes"></i>
+                            在庫管理
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/sales">
+                            <i class="fas fa-chart-line"></i>
+                            売上管理
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- メインコンテンツ -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="shipping-card">
+                    <h1 class="shipping-title">
+                        <i class="fas fa-box me-2"></i>ELOGI FedEx IE 送料一覧
+                    </h1>
+                    <p class="text-muted mb-3" style="font-size: 0.8rem;">FedEx International Economy 送料表</p>
+                    
+                    <!-- 送料表 -->
+                    <div class="table-responsive">
+                        <table class="table shipping-table">
+                            <thead>
+                                <tr>
+                                    <th>重量 (kg)</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>US(西) 対象地域:</strong><br>• アイダホ • ユタ • アリゾナ • ネバダ<br>• カリフォルニア • オレゴン • ワシントン • その他">US西</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>US/MX 対象地域:</strong><br>• アメリカ合衆国（東部・中部）<br>• メキシコ">US/MX</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>EU主要国:</strong><br>• イギリス • フランス • ドイツ • イタリア<br>• スペイン • オランダ • ベルギー">EU主要</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>EUその他:</strong><br>• その他のヨーロッパ諸国">EUその他</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>UAE:</strong><br>• アラブ首長国連邦">UAE</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>ベトナム:</strong><br>• ベトナム">ベトナム</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>マレーシア:</strong><br>• マレーシア">マレーシア</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>タイ:</strong><br>• タイ王国">タイ</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>フィリピン:</strong><br>• フィリピン">フィリピン</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>インドネシア:</strong><br>• インドネシア">ID</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>オーストラリア:</strong><br>• オーストラリア">AU</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>香港:</strong><br>• 香港">香港</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>台湾:</strong><br>• 台湾">台湾</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>シンガポール:</strong><br>• シンガポール">SG</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>韓国:</strong><br>• 大韓民国">韓国</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>中国:</strong><br>• 中華人民共和国">中国</th>
+                                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>中国南:</strong><br>• 中国南部地域">中国南</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shipping-rates">
+                                <!-- データはJavaScriptで動的に生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ELOGI FedEx IE送料データ（画像のデータに基づく）
+        const elogiFedExIERates = {
+            '0.5': {
+                'us-west': 3100,
+                'us-mx': 3100,
+                'eu-major': 3200,
+                'eu-other': 3300,
+                'uae': 3300,
+                'vietnam': 4800,
+                'malaysia': 3300,
+                'thailand': 3500,
+                'philippines': 4000,
+                'indonesia': 4800,
+                'australia': 5900,
+                'hongkong': 2800,
+                'taiwan': 3600,
+                'singapore': 3500,
+                'korea': 3900,
+                'china': 3100,
+                'china-south': 3100
+            },
+            '1': {
+                'us-west': 2900,
+                'us-mx': 2900,
+                'eu-major': 2700,
+                'eu-other': 3100,
+                'uae': 3000,
+                'vietnam': 4800,
+                'malaysia': 3500,
+                'thailand': 3700,
+                'philippines': 4300,
+                'indonesia': 4800,
+                'australia': 6700,
+                'hongkong': 3400,
+                'taiwan': 4600,
+                'singapore': 3700,
+                'korea': 4800,
+                'china': 3300,
+                'china-south': 3600
+            },
+            '1.5': {
+                'us-west': 3300,
+                'us-mx': 3300,
+                'eu-major': 3200,
+                'eu-other': 3700,
+                'uae': 3700,
+                'vietnam': 5400,
+                'malaysia': 3900,
+                'thailand': 4200,
+                'philippines': 4800,
+                'indonesia': 5600,
+                'australia': 7900,
+                'hongkong': 3900,
+                'taiwan': 5200,
+                'singapore': 4200,
+                'korea': 5400,
+                'china': 3700,
+                'china-south': 4000
+            },
+            '2': {
+                'us-west': 3700,
+                'us-mx': 3800,
+                'eu-major': 3700,
+                'eu-other': 4300,
+                'uae': 4400,
+                'vietnam': 6000,
+                'malaysia': 4300,
+                'thailand': 4600,
+                'philippines': 5400,
+                'indonesia': 6400,
+                'australia': 9100,
+                'hongkong': 4300,
+                'taiwan': 5800,
+                'singapore': 4600,
+                'korea': 6000,
+                'china': 4100,
+                'china-south': 4500
+            },
+            '2.5': {
+                'us-west': 4100,
+                'us-mx': 4200,
+                'eu-major': 4200,
+                'eu-other': 4900,
+                'uae': 5100,
+                'vietnam': 6500,
+                'malaysia': 4800,
+                'thailand': 5100,
+                'philippines': 5900,
+                'indonesia': 7100,
+                'australia': 10300,
+                'hongkong': 4700,
+                'taiwan': 6400,
+                'singapore': 5100,
+                'korea': 6500,
+                'china': 4500,
+                'china-south': 4900
+            },
+            '3': {
+                'us-west': 4200,
+                'us-mx': 4300,
+                'eu-major': 4300,
+                'eu-other': 5000,
+                'uae': 5300,
+                'vietnam': 6800,
+                'malaysia': 5000,
+                'thailand': 5500,
+                'philippines': 6200,
+                'indonesia': 7400,
+                'australia': 10800,
+                'hongkong': 5100,
+                'taiwan': 6600,
+                'singapore': 5500,
+                'korea': 7000,
+                'china': 4900,
+                'china-south': 5400
+            },
+            '3.5': {
+                'us-west': 4900,
+                'us-mx': 4900,
+                'eu-major': 4800,
+                'eu-other': 5600,
+                'uae': 6000,
+                'vietnam': 7500,
+                'malaysia': 5500,
+                'thailand': 6100,
+                'philippines': 6800,
+                'indonesia': 8100,
+                'australia': 11900,
+                'hongkong': 5500,
+                'taiwan': 7100,
+                'singapore': 6100,
+                'korea': 7500,
+                'china': 5300,
+                'china-south': 5800
+            },
+            '4': {
+                'us-west': 5500,
+                'us-mx': 5600,
+                'eu-major': 5300,
+                'eu-other': 6200,
+                'uae': 6600,
+                'vietnam': 8200,
+                'malaysia': 6000,
+                'thailand': 6700,
+                'philippines': 7500,
+                'indonesia': 8800,
+                'australia': 13100,
+                'hongkong': 5900,
+                'taiwan': 7600,
+                'singapore': 6700,
+                'korea': 8000,
+                'china': 5600,
+                'china-south': 6200
+            },
+            '4.5': {
+                'us-west': 6100,
+                'us-mx': 6200,
+                'eu-major': 5700,
+                'eu-other': 6700,
+                'uae': 7300,
+                'vietnam': 9000,
+                'malaysia': 6600,
+                'thailand': 7300,
+                'philippines': 8200,
+                'indonesia': 9500,
+                'australia': 14200,
+                'hongkong': 6200,
+                'taiwan': 8100,
+                'singapore': 7300,
+                'korea': 8500,
+                'china': 6000,
+                'china-south': 6500
+            },
+            '5': {
+                'us-west': 6800,
+                'us-mx': 6900,
+                'eu-major': 6200,
+                'eu-other': 7300,
+                'uae': 7900,
+                'vietnam': 9700,
+                'malaysia': 7100,
+                'thailand': 7900,
+                'philippines': 8800,
+                'indonesia': 10200,
+                'australia': 15300,
+                'hongkong': 6600,
+                'taiwan': 8500,
+                'singapore': 7900,
+                'korea': 9100,
+                'china': 6400,
+                'china-south': 6900
+            },
+            '5.5': {
+                'us-west': 8300,
+                'us-mx': 8400,
+                'eu-major': 7300,
+                'eu-other': 8900,
+                'uae': 10100,
+                'vietnam': 13200,
+                'malaysia': 7900,
+                'thailand': 8000,
+                'philippines': 10100,
+                'indonesia': 14500,
+                'australia': 17700,
+                'hongkong': 6900,
+                'taiwan': 9100,
+                'singapore': 7900,
+                'korea': 9100,
+                'china': 6800,
+                'china-south': 7600
+            },
+            '6': {
+                'us-west': 8500,
+                'us-mx': 8600,
+                'eu-major': 7500,
+                'eu-other': 9100,
+                'uae': 10300,
+                'vietnam': 13500,
+                'malaysia': 8100,
+                'thailand': 8200,
+                'philippines': 10300,
+                'indonesia': 14800,
+                'australia': 18500,
+                'hongkong': 7200,
+                'taiwan': 9400,
+                'singapore': 8100,
+                'korea': 9500,
+                'china': 7000,
+                'china-south': 7800
+            },
+            '6.5': {
+                'us-west': 8700,
+                'us-mx': 8800,
+                'eu-major': 7700,
+                'eu-other': 9400,
+                'uae': 10500,
+                'vietnam': 13800,
+                'malaysia': 8300,
+                'thailand': 8400,
+                'philippines': 10600,
+                'indonesia': 15100,
+                'australia': 19200,
+                'hongkong': 7400,
+                'taiwan': 9700,
+                'singapore': 8300,
+                'korea': 9800,
+                'china': 7300,
+                'china-south': 8100
+            },
+            '7': {
+                'us-west': 8900,
+                'us-mx': 9000,
+                'eu-major': 8000,
+                'eu-other': 9700,
+                'uae': 10700,
+                'vietnam': 14100,
+                'malaysia': 8500,
+                'thailand': 8600,
+                'philippines': 10800,
+                'indonesia': 15500,
+                'australia': 20000,
+                'hongkong': 7600,
+                'taiwan': 10000,
+                'singapore': 8500,
+                'korea': 10100,
+                'china': 7500,
+                'china-south': 8400
+            },
+            '7.5': {
+                'us-west': 9100,
+                'us-mx': 9200,
+                'eu-major': 8200,
+                'eu-other': 10000,
+                'uae': 11000,
+                'vietnam': 14500,
+                'malaysia': 8700,
+                'thailand': 8800,
+                'philippines': 11100,
+                'indonesia': 15800,
+                'australia': 20800,
+                'hongkong': 7900,
+                'taiwan': 10300,
+                'singapore': 8700,
+                'korea': 10400,
+                'china': 7700,
+                'china-south': 8600
+            },
+            '8': {
+                'us-west': 9300,
+                'us-mx': 9400,
+                'eu-major': 8500,
+                'eu-other': 10300,
+                'uae': 11200,
+                'vietnam': 14800,
+                'malaysia': 8900,
+                'thailand': 8900,
+                'philippines': 11300,
+                'indonesia': 16100,
+                'australia': 21600,
+                'hongkong': 8100,
+                'taiwan': 10600,
+                'singapore': 8800,
+                'korea': 10700,
+                'china': 8000,
+                'china-south': 8900
+            },
+            '8.5': {
+                'us-west': 9500,
+                'us-mx': 9600,
+                'eu-major': 8700,
+                'eu-other': 10600,
+                'uae': 11400,
+                'vietnam': 15100,
+                'malaysia': 9100,
+                'thailand': 9100,
+                'philippines': 11600,
+                'indonesia': 16500,
+                'australia': 22400,
+                'hongkong': 8300,
+                'taiwan': 11000,
+                'singapore': 9000,
+                'korea': 11000,
+                'china': 8200,
+                'china-south': 9100
+            },
+            '9': {
+                'us-west': 9700,
+                'us-mx': 9800,
+                'eu-major': 9000,
+                'eu-other': 10900,
+                'uae': 11600,
+                'vietnam': 15400,
+                'malaysia': 9300,
+                'thailand': 9300,
+                'philippines': 11800,
+                'indonesia': 16800,
+                'australia': 23200,
+                'hongkong': 8600,
+                'taiwan': 11300,
+                'singapore': 9200,
+                'korea': 11400,
+                'china': 8400,
+                'china-south': 9400
+            },
+            '9.5': {
+                'us-west': 9900,
+                'us-mx': 10000,
+                'eu-major': 9200,
+                'eu-other': 11200,
+                'uae': 11800,
+                'vietnam': 15700,
+                'malaysia': 9500,
+                'thailand': 9500,
+                'philippines': 12100,
+                'indonesia': 17100,
+                'australia': 24000,
+                'hongkong': 8800,
+                'taiwan': 11600,
+                'singapore': 9400,
+                'korea': 11700,
+                'china': 8700,
+                'china-south': 9700
+            },
+            '10': {
+                'us-west': 10100,
+                'us-mx': 10200,
+                'eu-major': 9400,
+                'eu-other': 11500,
+                'uae': 12100,
+                'vietnam': 16100,
+                'malaysia': 9700,
+                'thailand': 9700,
+                'philippines': 12300,
+                'indonesia': 17500,
+                'australia': 24700,
+                'hongkong': 9100,
+                'taiwan': 11900,
+                'singapore': 9600,
+                'korea': 12000,
+                'china': 8900,
+                'china-south': 9900
+            },
+            '10.5': {
+                'us-west': 12700,
+                'us-mx': 12900,
+                'eu-major': 11600,
+                'eu-other': 14200,
+                'uae': 15400,
+                'vietnam': 16600,
+                'malaysia': 10500,
+                'thailand': 13000,
+                'philippines': 13700,
+                'indonesia': 17200,
+                'australia': 30100,
+                'hongkong': 11400,
+                'taiwan': 12800,
+                'singapore': 12600,
+                'korea': 13700,
+                'china': 10700,
+                'china-south': 11300
+            }
+        };
+
+        // テーブルを動的に生成
+        function populateElogiFedExIETables() {
+            const tableBody = document.getElementById('shipping-rates');
+            if (!tableBody) return;
+
+            const regions = ['us-west', 'us-mx', 'eu-major', 'eu-other', 'uae', 'vietnam', 'malaysia', 'thailand', 'philippines', 'indonesia', 'australia', 'hongkong', 'taiwan', 'singapore', 'korea', 'china', 'china-south'];
+            
+            Object.keys(elogiFedExIERates).sort((a, b) => parseFloat(a) - parseFloat(b)).forEach(weight => {
+                const row = document.createElement('tr');
+                
+                    // 重量列
+                    const weightCell = document.createElement('td');
+                    weightCell.innerHTML = `<strong>${weight}kg</strong>`;
+                    row.appendChild(weightCell);
+                
+                // 各地域の送料列
+                regions.forEach(region => {
+                    const cell = document.createElement('td');
+                    const rate = elogiFedExIERates[weight][region];
+                    cell.textContent = rate ? `¥${rate.toLocaleString()}` : '-';
+                    row.appendChild(cell);
+                });
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // ページ読み込み時にテーブルを生成
+        document.addEventListener('DOMContentLoaded', function() {
+            populateElogiFedExIETables();
+            
+            // ツールチップを初期化
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+</body>
+</html>

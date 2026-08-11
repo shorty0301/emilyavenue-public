@@ -1,0 +1,38 @@
+# Webアプリケーション用
+Flask==2.3.3
+gunicorn==21.2.0
+
+# データ処理・スクレイピング
+requests==2.31.0
+beautifulsoup4==4.12.2
+python-dotenv==1.0.0
+urllib3==2.0.7
+
+# AWS RDS PostgreSQL用
+psycopg2-binary==2.9.9
+boto3==1.34.0
+botocore==1.34.0
+
+# ColorfulBox用Selenium設定（ヘッドレスモード）
+selenium==4.15.0
+webdriver-manager==4.0.1
+
+# 通知・連携
+slack-sdk==3.26.1
+
+# 静的ファイル配信用
+whitenoise==6.5.0
+
+# データ圧縮
+brotli==1.1.0
+
+# ColorfulBox用の追加パッケージ
+fake-useragent==1.4.0
+chromedriver-autoinstaller==0.6.2
+pyvirtualdisplay==3.0
+
+# ColorfulBox用Chrome設定
+# 以下の環境変数をColorfulBoxで設定してください：
+# CHROME_BIN=/usr/bin/google-chrome
+# CHROMEDRIVER_PATH=/usr/local/bin/chromedriver
+# GOOGLE_CHROME_BIN=/usr/bin/google-chrome

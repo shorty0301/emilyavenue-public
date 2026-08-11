@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カレンダー - eBay自動出品・在庫管理システム</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e8f4fd 0%, #f0f8ff 50%, #e6f3ff 100%);
+            color: #4a5568;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, #a8d8ff 0%, #b8e6ff 100%) !important;
+            border-bottom: 2px solid #87ceeb;
+            box-shadow: 0 2px 10px rgba(135, 206, 235, 0.2);
+        }
+        
+        .navbar-brand {
+            color: #2c5282 !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            border-right: 2px solid #b8e6ff;
+            min-height: calc(100vh - 80px);
+            padding: 2rem 0;
+            box-shadow: 2px 0 10px rgba(135, 206, 235, 0.1);
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-nav li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-nav a {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: #2c5282;
+            text-decoration: none;
+            border-radius: 0 25px 25px 0;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-nav a:hover {
+            background: linear-gradient(90deg, #b8e6ff 0%, #a8d8ff 100%);
+            color: #1a365d;
+            transform: translateX(5px);
+            border-left-color: #87ceeb;
+            text-decoration: none;
+        }
+        
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, #87ceeb 0%, #5f9ea0 100%);
+            color: white;
+            border-left-color: #2c5282;
+        }
+        
+        .sidebar-nav i {
+            width: 20px;
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            padding: 1.5rem;
+        }
+        
+        .calendar-container {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #b8e6ff;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(135, 206, 235, 0.1);
+        }
+        
+        .calendar-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .calendar-title {
+            font-size: 2rem;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .calendar-subtitle {
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .calendar-nav button {
+            background: linear-gradient(135deg, #ffa8d8 0%, #ffb8e6 100%);
+            border: none;
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(255, 135, 206, 0.3);
+        }
+        
+        .calendar-nav button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 135, 206, 0.4);
+        }
+        
+        .calendar-month {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #8b2c52;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .calendar-day-header {
+            background: #f8f9fa;
+            color: #333;
+            padding: 0.2rem 0.5rem;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .calendar-day {
+            background: #fff;
+            padding: 0.5rem;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid #dee2e6;
+        }
+        
+        .calendar-day:hover {
+            background: #f8f9fa;
+        }
+        
+        .calendar-day.other-month {
+            background: #f8f9fa;
+            color: #ccc;
+        }
+        
+        .calendar-day.today {
+            background: #e3f2fd;
+            color: #1976d2;
+            font-weight: bold;
+        }
+        
+        .calendar-day-number {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .calendar-day-events {
+            font-size: 0.6rem;
+            color: #666;
+            text-align: left;
+        }
+        
+        .calendar-day.today .calendar-day-events {
+            color: #1976d2;
+        }
+        
+        .event-dot {
+            width: 4px;
+            height: 4px;
+            background: #666;
+            border-radius: 50%;
+            margin: 1px;
+            display: inline-block;
+        }
+        
+        .calendar-day.today .event-dot {
+            background: #1976d2;
+        }
+        
+        /* 日曜日の色 */
+        .calendar-day:nth-child(7n+1) .calendar-day-number {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        /* 土曜日の色 */
+        .calendar-day:nth-child(7n) .calendar-day-number {
+            color: #007bff;
+            font-weight: bold;
+        }
+        
+        /* 平日の色 */
+        .calendar-day:nth-child(7n+2),
+        .calendar-day:nth-child(7n+3),
+        .calendar-day:nth-child(7n+4),
+        .calendar-day:nth-child(7n+5),
+        .calendar-day:nth-child(7n+6) {
+            color: #333;
+        }
+        
+        
+        /* ポップアップスタイル */
+        .event-popup {
+            position: absolute;
+            background: white;
+            border: 2px solid #d8bfd8;
+            border-radius: 8px;
+            padding: 1rem;
+            min-width: 200px;
+            max-width: 300px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(216, 191, 216, 0.3);
+            display: none;
+        }
+        
+        .event-popup-header {
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.3rem;
+        }
+        
+        .event-popup-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.3rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .event-popup-item:last-child {
+            border-bottom: none;
+        }
+        
+        .event-popup-time {
+            font-weight: bold;
+            color: #666;
+            margin-right: 0.3rem;
+            min-width: 40px;
+            font-size: 0.7rem;
+        }
+        
+        .event-popup-title {
+            flex: 1;
+            color: #333;
+            font-size: 0.7rem;
+        }
+        
+        .event-popup-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        
+        .event-popup-edit-btn {
+            background: #b3d9ff;
+            color: #333;
+            border: none;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.6rem;
+        }
+        
+        .event-popup-edit-btn:hover {
+            background: #99ccff;
+        }
+        
+        .event-popup-delete-btn {
+            background: #ffb3ba;
+            color: #333;
+            border: none;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.6rem;
+        }
+        
+        .event-popup-delete-btn:hover {
+            background: #ff99a3;
+        }
+        
+        .event-popup-add-section {
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .event-popup-add-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        
+        .event-popup-time-input {
+            padding: 0.2rem;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            width: 70px;
+        }
+        
+        .event-popup-title-input {
+            padding: 0.2rem;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            flex: 1;
+        }
+        
+        .event-popup-add-btn {
+            background: #b3ffb3;
+            color: #333;
+            border: none;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.6rem;
+        }
+        
+        .event-popup-add-btn:hover {
+            background: #99ff99;
+        }
+        
+        .event-popup-close-btn {
+            position: absolute;
+            top: 0.3rem;
+            right: 0.3rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .event-popup-close-btn:hover {
+            color: #333;
+        }
+        
+        /* カレンダー内イベント表示スタイル */
+        .calendar-event-item {
+            font-size: 0.6rem;
+            line-height: 1.2;
+            margin-bottom: 0.2rem;
+            padding: 0.1rem 0.2rem;
+            background: rgba(0, 123, 255, 0.1);
+            border-radius: 2px;
+            border-left: 2px solid #007bff;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .event-time {
+            font-weight: bold;
+            color: #007bff;
+            margin-right: 0.2rem;
+        }
+        
+        .event-title {
+            color: #333;
+            font-size: 0.55rem;
+        }
+        
+        .calendar-more-events {
+            font-size: 0.5rem;
+            color: #666;
+            text-align: center;
+            margin-top: 0.2rem;
+            font-style: italic;
+        }
+        
+        .calendar-day-events {
+            margin-top: 0.3rem;
+            max-height: 60px;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-calendar-alt me-2"></i>
+                eBay自動出品システム
+            </a>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- サイドバー -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <ul class="sidebar-nav">
+                    <li>
+                        <a href="/calendar" class="active">
+                            <i class="fas fa-calendar-alt"></i>
+                            カレンダー
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/news">
+                            <i class="fas fa-link"></i>
+                            リンク集
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/bulk_search">
+                            <i class="fas fa-globe"></i>
+                            一括検索
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/shipping">
+                            <i class="fas fa-shipping-fast"></i>
+                            価格設定
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/listing">
+                            <i class="fas fa-list"></i>
+                            出品管理
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/ebay_treka">
+                            <i class="fas fa-gamepad"></i>
+                            eBayトレカ
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/inventory">
+                            <i class="fas fa-boxes"></i>
+                            在庫管理
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/sales">
+                            <i class="fas fa-chart-line"></i>
+                            売上管理
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- メインコンテンツ -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="calendar-container">
+
+                    <div class="calendar-nav">
+                        <button onclick="previousMonth()">
+                            <i class="fas fa-chevron-left me-2"></i>
+                            前月
+                        </button>
+                        <div class="calendar-month" id="currentMonth"></div>
+                        <button onclick="nextMonth()">
+                            次月
+                            <i class="fas fa-chevron-right ms-2"></i>
+                        </button>
+                    </div>
+
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- カレンダーがここに生成されます -->
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date();
+        
+        // イベントデータ（データベースから読み込み）
+        let events = {};
+        
+        let selectedDate = null;
+        
+        // データベースからイベントを読み込み
+        async function loadEvents() {
+            try {
+                const response = await fetch('/api/calendar/events');
+                if (response.ok) {
+                    events = await response.json();
+                    console.log('✅ イベントデータを読み込みました:', events);
+                } else {
+                    console.error('❌ イベントデータの読み込みに失敗しました');
+                }
+            } catch (error) {
+                console.error('❌ イベントデータの読み込みエラー:', error);
+            }
+        }
+        
+        // イベントをデータベースに保存
+        async function saveEvent(eventData) {
+            try {
+                const response = await fetch('/api/calendar/events', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(eventData)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ イベントを保存しました:', result);
+                    return result.id;
+                } else {
+                    const error = await response.json();
+                    console.error('❌ イベント保存エラー:', error);
+                    return null;
+                }
+            } catch (error) {
+                console.error('❌ イベント保存エラー:', error);
+                return null;
+            }
+        }
+        
+        // イベントをデータベースで更新
+        async function updateEvent(eventId, eventData) {
+            try {
+                const response = await fetch(`/api/calendar/events/${eventId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(eventData)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ イベントを更新しました:', result);
+                    return true;
+                } else {
+                    const error = await response.json();
+                    console.error('❌ イベント更新エラー:', error);
+                    return false;
+                }
+            } catch (error) {
+                console.error('❌ イベント更新エラー:', error);
+                return false;
+            }
+        }
+        
+        // イベントをデータベースから削除
+        async function deleteEventFromDB(eventId) {
+            try {
+                const response = await fetch(`/api/calendar/events/${eventId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ イベントを削除しました:', result);
+                    return true;
+                } else {
+                    const error = await response.json();
+                    console.error('❌ イベント削除エラー:', error);
+                    return false;
+                }
+            } catch (error) {
+                console.error('❌ イベント削除エラー:', error);
+                return false;
+            }
+        }
+        
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            // 月の名前を設定
+            const monthNames = [
+                '1月', '2月', '3月', '4月', '5月', '6月',
+                '7月', '8月', '9月', '10月', '11月', '12月'
+            ];
+            document.getElementById('currentMonth').textContent = `${year}年 ${monthNames[month]}`;
+            
+            // カレンダーグリッドをクリア
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            
+            // 曜日ヘッダーを追加
+            const dayHeaders = ['日', '月', '火', '水', '木', '金', '土'];
+            dayHeaders.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'calendar-day-header';
+                dayHeader.textContent = day;
+                grid.appendChild(dayHeader);
+            });
+            
+            // 月の最初の日と最後の日を取得
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDate = new Date(firstDay);
+            startDate.setDate(startDate.getDate() - firstDay.getDay());
+            
+            // 6週間分の日付を生成
+            for (let i = 0; i < 42; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                
+                // 他の月の日付かどうかチェック
+                if (date.getMonth() !== month) {
+                    dayElement.classList.add('other-month');
+                }
+                
+                // 今日かどうかチェック
+                const today = new Date();
+                if (date.toDateString() === today.toDateString()) {
+                    dayElement.classList.add('today');
+                }
+                
+                // 日付番号を追加
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'calendar-day-number';
+                dayNumber.textContent = date.getDate();
+                dayElement.appendChild(dayNumber);
+                
+                // イベントを追加
+                const dateString = date.toISOString().split('T')[0];
+                if (events[dateString]) {
+                    const eventsContainer = document.createElement('div');
+                    eventsContainer.className = 'calendar-day-events';
+                    
+                    events[dateString].forEach((event, index) => {
+                        if (index < 3) { // 最大3つのイベントを表示
+                            const eventItem = document.createElement('div');
+                            eventItem.className = 'calendar-event-item';
+                            eventItem.innerHTML = `
+                                <span class="event-time">${event.time}</span>
+                                <span class="event-title">${event.title}</span>
+                            `;
+                            eventItem.title = `${event.time} ${event.title}${event.url ? ` - ${event.url}` : ''}`;
+                            eventsContainer.appendChild(eventItem);
+                        }
+                    });
+                    
+                    if (events[dateString].length > 3) {
+                        const moreEvents = document.createElement('div');
+                        moreEvents.textContent = `+${events[dateString].length - 3} 件`;
+                        moreEvents.className = 'calendar-more-events';
+                        eventsContainer.appendChild(moreEvents);
+                    }
+                    
+                    dayElement.appendChild(eventsContainer);
+                }
+                
+                // クリックイベントを追加（ポップアップ表示 + 選択日表示）
+                dayElement.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showEventPopup(dayElement, date, dateString);
+                    selectDate(date, dateString);
+                });
+                
+                grid.appendChild(dayElement);
+            }
+        }
+        
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+        
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+        
+        function selectDate(date, dateString) {
+            selectedDate = dateString;
+        }
+        
+        
+        
+        
+        // ポップアップ関連の変数
+        let currentPopup = null;
+        let popupTimeout = null;
+        
+        function showEventPopup(dayElement, date, dateString) {
+            // 既存のポップアップを削除
+            hideEventPopup();
+            
+            // ポップアップを作成
+            const popup = document.createElement('div');
+            popup.className = 'event-popup';
+            popup.id = 'eventPopup';
+            
+            // ポップアップの内容を構築
+            let popupContent = `
+                <button class="event-popup-close-btn" onclick="hideEventPopup()">&times;</button>
+                <div class="event-popup-header">予定</div>
+            `;
+            
+            if (events[dateString] && events[dateString].length > 0) {
+                events[dateString].forEach((event, index) => {
+                    const urlDisplay = event.url ? `<a href="${event.url}" target="_blank" style="color: #007bff; text-decoration: none; font-size: 0.8rem;">🔗</a>` : '';
+                    popupContent += `
+                        <div class="event-popup-item">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1;">
+                                <span class="event-popup-time">${event.time}</span>
+                                <span class="event-popup-title">${event.title}</span>
+                                ${urlDisplay}
+                            </div>
+                            <div class="event-popup-actions">
+                                <button class="event-popup-edit-btn" onclick="editEventInPopup('${dateString}', ${index})">編集</button>
+                                <button class="event-popup-delete-btn" onclick="deleteEventInPopup('${dateString}', ${index})">削除</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                popupContent += '<div style="color: #666; text-align: center; padding: 1rem;">イベントはありません</div>';
+            }
+            
+            // 新しいイベント追加フォーム
+            popupContent += `
+                <div class="event-popup-add-section">
+                    <div class="event-popup-add-form">
+                        <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem;">
+                            <input type="time" class="event-popup-time-input" id="popupTimeInput" value="13:00">
+                            <input type="text" class="event-popup-title-input" id="popupTitleInput" placeholder="イベント名">
+                            <button class="event-popup-add-btn" onclick="addEventInPopup('${dateString}')">追加</button>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="url" class="event-popup-title-input" id="popupUrlInput" placeholder="URL（任意）" style="flex: 1;">
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            popup.innerHTML = popupContent;
+            document.body.appendChild(popup);
+            
+            // ポップアップの位置を調整
+            positionPopup(popup, dayElement);
+            
+            // ポップアップを表示
+            popup.style.display = 'block';
+            currentPopup = popup;
+            
+            // ポップアップ外をクリックした時に閉じる
+            setTimeout(() => {
+                document.addEventListener('click', closePopupOnOutsideClick);
+            }, 100);
+            
+            // ESCキーで閉じる
+            document.addEventListener('keydown', closePopupOnEscape);
+        }
+        
+        function hideEventPopup() {
+            if (currentPopup) {
+                currentPopup.remove();
+                currentPopup = null;
+                
+                // イベントリスナーを削除
+                document.removeEventListener('click', closePopupOnOutsideClick);
+                document.removeEventListener('keydown', closePopupOnEscape);
+            }
+        }
+        
+        function closePopupOnOutsideClick(event) {
+            if (currentPopup && !currentPopup.contains(event.target)) {
+                hideEventPopup();
+            }
+        }
+        
+        function closePopupOnEscape(event) {
+            if (event.key === 'Escape') {
+                hideEventPopup();
+            }
+        }
+        
+        function positionPopup(popup, dayElement) {
+            const dayRect = dayElement.getBoundingClientRect();
+            const popupRect = popup.getBoundingClientRect();
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            
+            let left = dayRect.left + (dayRect.width / 2) - (popupRect.width / 2);
+            let top = dayRect.bottom + 10;
+            
+            // 右端に近い場合は左に調整
+            if (left + popupRect.width > viewportWidth - 10) {
+                left = viewportWidth - popupRect.width - 10;
+            }
+            
+            // 左端に近い場合は右に調整
+            if (left < 10) {
+                left = 10;
+            }
+            
+            // 下端に近い場合は上に表示
+            if (top + popupRect.height > viewportHeight - 10) {
+                top = dayRect.top - popupRect.height - 10;
+            }
+            
+            popup.style.left = left + 'px';
+            popup.style.top = top + 'px';
+        }
+        
+        async function addEventInPopup(dateString) {
+            const timeInput = document.getElementById('popupTimeInput');
+            const titleInput = document.getElementById('popupTitleInput');
+            const urlInput = document.getElementById('popupUrlInput');
+            
+            const time = timeInput.value || '00:00';
+            const title = titleInput.value.trim();
+            const url = urlInput.value.trim();
+            
+            if (!title) {
+                alert('イベント名を入力してください');
+                return;
+            }
+            
+            // データベースに保存
+            const eventData = {
+                date: dateString,
+                time: time,
+                title: title,
+                url: url
+            };
+            
+            const eventId = await saveEvent(eventData);
+            if (eventId) {
+                // ローカルのイベントデータを更新
+                if (!events[dateString]) {
+                    events[dateString] = [];
+                }
+                
+                events[dateString].push({
+                    time: time, 
+                    title: title, 
+                    url: url, 
+                    id: eventId
+                });
+                
+                // 入力フィールドをクリア
+                timeInput.value = '13:00';
+                titleInput.value = '';
+                urlInput.value = '';
+                
+                // カレンダーを再描画
+                renderCalendar();
+            } else {
+                alert('イベントの保存に失敗しました');
+            }
+        }
+        
+        async function editEventInPopup(dateString, index) {
+            const event = events[dateString][index];
+            const newTime = prompt('時間を入力してください:', event.time);
+            const newTitle = prompt('イベント名を入力してください:', event.title);
+            const newUrl = prompt('URLを入力してください（任意）:', event.url || '');
+            
+            if (newTime !== null && newTitle !== null && newTitle.trim()) {
+                // データベースで更新
+                const eventData = {
+                    date: dateString,
+                    time: newTime,
+                    title: newTitle.trim(),
+                    url: newUrl ? newUrl.trim() : ''
+                };
+                
+                const success = await updateEvent(event.id, eventData);
+                if (success) {
+                    // ローカルのイベントデータを更新
+                    events[dateString][index] = {
+                        time: newTime, 
+                        title: newTitle.trim(), 
+                        url: newUrl ? newUrl.trim() : '',
+                        id: event.id
+                    };
+                    renderCalendar();
+                } else {
+                    alert('イベントの更新に失敗しました');
+                }
+            }
+        }
+        
+        async function deleteEventInPopup(dateString, index) {
+            if (confirm('このイベントを削除しますか？')) {
+                const event = events[dateString][index];
+                
+                // データベースから削除
+                const success = await deleteEventFromDB(event.id);
+                if (success) {
+                    // ローカルのイベントデータを更新
+                    events[dateString].splice(index, 1);
+                    if (events[dateString].length === 0) {
+                        delete events[dateString];
+                    }
+                    renderCalendar();
+                } else {
+                    alert('イベントの削除に失敗しました');
+                }
+            }
+        }
+        
+        
+        // 初期化
+        async function initializeCalendar() {
+            await loadEvents();
+            renderCalendar();
+        }
+        
+        // ページ読み込み時に初期化
+        initializeCalendar();
+    </script>
+</body>
+</html>

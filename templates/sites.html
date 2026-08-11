@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>サイト集 - eBay自動出品・在庫管理システム</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e8f4fd 0%, #f0f8ff 50%, #e6f3ff 100%);
+            color: #4a5568;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, #a8d8ff 0%, #b8e6ff 100%) !important;
+            border-bottom: 2px solid #87ceeb;
+            box-shadow: 0 2px 10px rgba(135, 206, 235, 0.2);
+        }
+        
+        .navbar-brand {
+            color: #2c5282 !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            border-right: 2px solid #b8e6ff;
+            min-height: calc(100vh - 80px);
+            padding: 2rem 0;
+            box-shadow: 2px 0 10px rgba(135, 206, 235, 0.1);
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-nav li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-nav a {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: #2c5282;
+            text-decoration: none;
+            border-radius: 0 25px 25px 0;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-nav a:hover {
+            background: linear-gradient(90deg, #b8e6ff 0%, #a8d8ff 100%);
+            color: #1a365d;
+            transform: translateX(5px);
+            border-left-color: #87ceeb;
+            text-decoration: none;
+        }
+        
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, #87ceeb 0%, #5f9ea0 100%);
+            color: white;
+            border-left-color: #2c5282;
+        }
+        
+        .sidebar-nav i {
+            width: 20px;
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            padding: 1.5rem;
+        }
+        
+        .sites-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #b8e6ff;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(135, 206, 235, 0.1);
+        }
+        
+        .sites-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #2c5282 0%, #5f9ea0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .site-link {
+            display: block;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #b8e6ff;
+            border-radius: 15px;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(135, 206, 235, 0.1);
+        }
+        
+        .site-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(135, 206, 235, 0.2);
+            color: #333;
+            text-decoration: none;
+            border-color: #87ceeb;
+        }
+        
+        .site-icon {
+            font-size: 1.2rem;
+            margin-right: 0.8rem;
+            margin-bottom: 0.3rem;
+        }
+        
+        .site-name {
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+            color: #2c5282;
+        }
+        
+        .site-description {
+            color: #666;
+            font-size: 0.7rem;
+            line-height: 1.3;
+        }
+        
+        /* パステル系ボタンスタイル */
+        .btn-pastel-blue {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border: none;
+            color: #1565c0;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(187, 222, 251, 0.3);
+        }
+        
+        .btn-pastel-green {
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            border: none;
+            color: #2e7d32;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(200, 230, 201, 0.3);
+        }
+        
+        .btn-pastel-yellow {
+            background: linear-gradient(135deg, #fffde7 0%, #fff9c4 100%);
+            border: none;
+            color: #f57f17;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 249, 196, 0.3);
+        }
+        
+        .btn-pastel-purple {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            border: none;
+            color: #7b1fa2;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(225, 190, 231, 0.3);
+        }
+        
+        .btn-pastel-pink {
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 100%);
+            border: none;
+            color: #c2185b;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(248, 187, 217, 0.3);
+        }
+        
+        .btn-pastel-mint {
+            background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
+            border: none;
+            color: #00695c;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(178, 223, 219, 0.3);
+        }
+        
+        .btn-pastel-orange {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffcc80 100%);
+            border: none;
+            color: #ef6c00;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 204, 128, 0.3);
+        }
+        
+        .btn-pastel-cyan {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            border: none;
+            color: #00acc1;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(178, 235, 242, 0.3);
+        }
+        
+        .btn-pastel-indigo {
+            background: linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%);
+            border: none;
+            color: #3f51b5;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(197, 202, 233, 0.3);
+        }
+        
+        .btn-pastel-teal {
+            background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
+            border: none;
+            color: #00695c;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(178, 223, 219, 0.3);
+        }
+        
+        .btn-pastel-lime {
+            background: linear-gradient(135deg, #f1f8e9 0%, #dcedc8 100%);
+            border: none;
+            color: #689f38;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 25px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 237, 200, 0.3);
+        }
+        
+        /* ホバーエフェクト */
+        .btn-pastel-blue:hover,
+        .btn-pastel-green:hover,
+        .btn-pastel-yellow:hover,
+        .btn-pastel-purple:hover,
+        .btn-pastel-pink:hover,
+        .btn-pastel-mint:hover,
+        .btn-pastel-orange:hover,
+        .btn-pastel-cyan:hover,
+        .btn-pastel-indigo:hover,
+        .btn-pastel-teal:hover,
+        .btn-pastel-lime:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* 携帯対応のスタイル */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .mobile-nav {
+                display: block;
+                background: rgba(255, 255, 255, 0.95);
+                border-radius: 15px;
+                padding: 1rem;
+                margin-bottom: 1rem;
+                box-shadow: 0 4px 15px rgba(135, 206, 235, 0.1);
+            }
+            
+            .mobile-nav-grid {
+                display: flex;
+                gap: 0.3rem;
+            }
+            
+            .mobile-nav-item {
+                display: block;
+                padding: 0.5rem 0.3rem;
+                background: linear-gradient(135deg, #87ceeb 0%, #5f9ea0 100%);
+                color: white;
+                text-decoration: none;
+                border-radius: 8px;
+                text-align: center;
+                font-weight: bold;
+                transition: all 0.3s ease;
+                font-size: 0.8rem;
+                flex: 1;
+            }
+            
+            .mobile-nav-item:hover {
+                background: linear-gradient(135deg, #5f9ea0 0%, #4682b4 100%);
+                transform: translateY(-2px);
+                color: white;
+                text-decoration: none;
+            }
+            
+            .mobile-nav-item i {
+                display: block;
+                font-size: 1.2rem;
+                margin-bottom: 0.3rem;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .mobile-nav {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ナビゲーションバー -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shopping-cart me-2"></i>
+                eBay自動出品システム
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 左サイドバー -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <ul class="sidebar-nav">
+                    <li>
+                        <a href="/news">
+                            <i class="fas fa-link"></i>
+                            リンク集
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/bulk_search">
+                            <i class="fas fa-globe"></i>
+                            一括検索
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/shipping">
+                            <i class="fas fa-shipping-fast"></i>
+                            価格設定
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/listing">
+                            <i class="fas fa-tags"></i>
+                            eBay出品
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/inventory">
+                            <i class="fas fa-boxes"></i>
+                            在庫管理
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/sales">
+                            <i class="fas fa-chart-line"></i>
+                            売上管理
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- メインコンテンツ -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <!-- 携帯用ナビゲーション -->
+                <div class="mobile-nav">
+                    <div class="mobile-nav-grid">
+                        <a href="/news" class="mobile-nav-item">
+                            <i class="fas fa-link"></i>
+                            リンク集
+                        </a>
+                        <a href="/bulk_search" class="mobile-nav-item">
+                            <i class="fas fa-globe"></i>
+                            一括検索
+                        </a>
+                        <a href="/inventory" class="mobile-nav-item">
+                            <i class="fas fa-boxes"></i>
+                            在庫管理
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="sites-card">
+                    <h1 class="sites-title">サイト集</h1>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <a href="https://www.onitsukatiger.com/jp/ja-jp/" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-shoe-prints text-primary me-2"></i>
+                                            オニツカタイガー
+                                        </a>
+                                    </h5>
+                                    <p class="card-text">スポーツシューズ・アパレルブランド</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <a href="https://p-bandai.jp/" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-robot text-success me-2"></i>
+                                            プレミアムバンダイ
+                                        </a>
+                                    </h5>
+                                    <p class="card-text">フィギュア・コレクション商品</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <a href="https://www.toysrus.co.jp/" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-gamepad text-warning me-2"></i>
+                                            トイザらス
+                                        </a>
+                                    </h5>
+                                    <p class="card-text">おもちゃ・ベビー用品専門店</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <a href="https://www.donguri-sora.com/" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-leaf text-info me-2"></i>
+                                            どんぐり共和国
+                                        </a>
+                                    </h5>
+                                    <p class="card-text">スタジオジブリ公式グッズ</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <a href="https://www.pokemon.co.jp/gp/pokecenter/" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-star text-danger me-2"></i>
+                                            ポケモンセンターオンライン
+                                        </a>
+                                    </h5>
+                                    <p class="card-text">ポケモン公式グッズ・ゲーム</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <a href="https://www.uniqlo.com/jp/ja/" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-tshirt text-dark me-2"></i>
+                                            UNIQLO
+                                        </a>
+                                    </h5>
+                                    <p class="card-text">カジュアルアパレルブランド</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <a href="https://www.starbucks.co.jp/" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-coffee text-secondary me-2"></i>
+                                            スタバ
+                                        </a>
+                                    </h5>
+                                    <p class="card-text">コーヒー・ドリンク・フード</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <a href="https://www.disneystore.jp/" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-magic text-primary me-2"></i>
+                                            Disney Store
+                                        </a>
+                                    </h5>
+                                    <p class="card-text">ディズニー公式グッズ・アパレル</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <a href="https://www.loft.co.jp/" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-shopping-bag text-success me-2"></i>
+                                            Loft
+                                        </a>
+                                    </h5>
+                                    <p class="card-text">ライフスタイル雑貨・文具</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">
+                                        <a href="https://www.popmart.com/" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-heart text-warning me-2"></i>
+                                            LABUBU
+                                        </a>
+                                    </h5>
+                                    <p class="card-text">POP MART・フィギュア・コレクション</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPASS IP 送料一覧</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e8f4fd 0%, #f0f8ff 50%, #e6f3ff 100%);
+            color: #4a5568;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, #a8d8ff 0%, #b8e6ff 100%) !important;
+            border-bottom: 2px solid #87ceeb;
+            box-shadow: 0 2px 10px rgba(135, 206, 235, 0.2);
+        }
+        
+        .navbar-brand {
+            color: #2c5282 !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            border-right: 2px solid #b8e6ff;
+            min-height: calc(100vh - 80px);
+            padding: 2rem 0;
+            box-shadow: 2px 0 10px rgba(135, 206, 235, 0.1);
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-nav li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-nav a {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: #2c5282;
+            text-decoration: none;
+            border-radius: 0 25px 25px 0;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-nav a:hover {
+            background: linear-gradient(90deg, #b8e6ff 0%, #a8d8ff 100%);
+            color: #1a365d;
+            transform: translateX(5px);
+            border-left-color: #87ceeb;
+            text-decoration: none;
+        }
+        
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, #87ceeb 0%, #5f9ea0 100%);
+            color: white;
+            border-left-color: #2c5282;
+        }
+        
+        .sidebar-nav i {
+            width: 20px;
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            padding: 0.8rem;
+        }
+        
+        .shipping-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #b8e6ff;
+            border-radius: 10px;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 16px rgba(135, 206, 235, 0.1);
+        }
+        
+        .shipping-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #2c5282 0%, #5f9ea0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        
+        .shipping-table {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(135, 206, 235, 0.1);
+        }
+        
+        .shipping-table th {
+            background: linear-gradient(135deg, #b8e6ff 0%, #a8d8ff 100%);
+            color: #2c5282;
+            font-weight: bold;
+            border: none;
+            padding: 0.4rem;
+            font-size: 0.8rem;
+        }
+        
+        .shipping-table th[data-bs-toggle="tooltip"] {
+            cursor: help;
+            position: relative;
+        }
+        
+        .tooltip-inner {
+            max-width: 300px;
+            text-align: left;
+            font-size: 0.75rem;
+        }
+        
+        .shipping-table td {
+            border: 1px solid #b8e6ff;
+            padding: 0.4rem;
+            vertical-align: middle;
+            font-size: 0.75rem;
+        }
+        
+        .shipping-table tr:hover {
+            background: rgba(184, 230, 255, 0.1);
+        }
+        
+        .shipping-info-card {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid #b8e6ff;
+            border-radius: 8px;
+            padding: 0.6rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 8px rgba(135, 206, 235, 0.1);
+        }
+        
+        .nav-tabs .nav-link {
+            border: 1px solid transparent;
+            border-radius: 8px 8px 0 0;
+            color: #2c5282;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            margin-right: 0.3rem;
+            background: rgba(255, 255, 255, 0.7);
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            border-color: #b8e6ff;
+            background: rgba(184, 230, 255, 0.1);
+        }
+        
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(135deg, #87ceeb 0%, #5f9ea0 100%);
+            border-color: #87ceeb;
+            color: white;
+        }
+        
+        .tab-content {
+            border: 1px solid #b8e6ff;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #87ceeb 0%, #5f9ea0 100%);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 15px;
+            padding: 6px 15px;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5f9ea0 0%, #4682b4 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(135, 206, 235, 0.4);
+        }
+        
+        .region-badge {
+            background: linear-gradient(135deg, #87ceeb 0%, #5f9ea0 100%);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ヘッダー -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shopping-cart me-2"></i>eBay自動出品システム
+            </a>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- サイドバー -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <ul class="sidebar-nav">
+                    <li>
+                        <a href="/news">
+                            <i class="fas fa-link"></i>
+                            リンク集
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/bulk_search">
+                            <i class="fas fa-globe"></i>
+                            一括検索
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/shipping" class="active">
+                            <i class="fas fa-shipping-fast"></i>
+                            価格設定
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/listing">
+                            <i class="fas fa-tags"></i>
+                            eBay出品
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/inventory">
+                            <i class="fas fa-boxes"></i>
+                            在庫管理
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/sales">
+                            <i class="fas fa-chart-line"></i>
+                            売上管理
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- メインコンテンツ -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="shipping-card">
+                    <h1 class="shipping-title">
+                        <i class="fas fa-envelope me-2"></i>CPASS IP 送料一覧
+                    </h1>
+                    <p class="text-muted mb-3" style="font-size: 0.8rem;">International Post 送料表</p>
+                    
+                    <!-- 国別タブ -->
+                    <ul class="nav nav-tabs mb-4" id="shippingTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="envelope-tab" data-bs-toggle="tab" data-bs-target="#envelope" type="button" role="tab">
+                                <i class="fas fa-envelope me-2"></i>エンベロープ
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pack-tab" data-bs-toggle="tab" data-bs-target="#pack" type="button" role="tab">
+                                <i class="fas fa-box me-2"></i>パック
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="priority-tab" data-bs-toggle="tab" data-bs-target="#priority" type="button" role="tab">
+                                <i class="fas fa-rocket me-2"></i>インターナショナル・プライオリティ
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <!-- タブコンテンツ -->
+                    <div class="tab-content" id="shippingTabContent">
+                        <!-- エンベロープ -->
+                        <div class="tab-pane fade show active" id="envelope" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table shipping-table">
+                                <thead>
+                                    <tr>
+                                        <th>重量 (kg)</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>US(西) 対象地域:</strong><br>• アイダホ • ユタ • アリゾナ • ネバダ<br>• カリフォルニア • オレゴン • ワシントン • その他">US西</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>US/MX 対象地域:</strong><br>• US(西部) • カナダ • メキシコ">US/MX</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>EU主要 対象国:</strong><br>• イギリス • ドイツ • イタリア • フランス<br>• スペイン • ベルギー • オランダ">EU主要</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>EU他 対象国:</strong><br>• オーストリア • チェコ • デンマーク • フィンランド<br>• ギリシャ • スロバキア • ハンガリー • アイルランド<br>• スウェーデン • ルクセンブルグ • モナコ • ノルウェー<br>• ポーランド • ポルトガル • スイス • リヒテンシュタイン">EU他</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="オーストラリア">豪州</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="ベトナム">ベトナム</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="シンガポール">SG</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="韓国">韓国</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="台湾">台湾</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="マレーシア">マレーシア</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="タイ">タイ</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="フィリピン">フィリピン</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="インドネシア">インドネシア</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="香港">香港</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="UAE">UAE</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="中国南部">中国南</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="中国">中国</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="envelope-rates">
+                                    <!-- JavaScript で動的に生成 -->
+                                </tbody>
+                            </table>
+                            </div>
+                        </div>
+                        
+                        <!-- パック -->
+                        <div class="tab-pane fade" id="pack" role="tabpanel">
+                            <div class="table-responsive">
+                                <table class="table shipping-table">
+                                <thead>
+                                    <tr>
+                                        <th>重量 (kg)</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>US(西) 対象地域:</strong><br>• アイダホ • ユタ • アリゾナ • ネバダ<br>• カリフォルニア • オレゴン • ワシントン • その他">US西</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>US/MX 対象地域:</strong><br>• US(西部) • カナダ • メキシコ">US/MX</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>EU主要 対象国:</strong><br>• イギリス • ドイツ • イタリア • フランス<br>• スペイン • ベルギー • オランダ">EU主要</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>EU他 対象国:</strong><br>• オーストリア • チェコ • デンマーク • フィンランド<br>• ギリシャ • スロバキア • ハンガリー • アイルランド<br>• スウェーデン • ルクセンブルグ • モナコ • ノルウェー<br>• ポーランド • ポルトガル • スイス • リヒテンシュタイン">EU他</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="オーストラリア">豪州</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="ベトナム">ベトナム</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="シンガポール">SG</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="韓国">韓国</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="台湾">台湾</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="マレーシア">マレーシア</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="タイ">タイ</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="フィリピン">フィリピン</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="インドネシア">インドネシア</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="香港">香港</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="UAE">UAE</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="中国南部">中国南</th>
+                                        <th data-bs-toggle="tooltip" data-bs-placement="top" title="中国">中国</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pack-rates">
+                                    <!-- JavaScript で動的に生成 -->
+                                </tbody>
+                            </table>
+                            </div>
+                        </div>
+                        
+                        <!-- インターナショナル・プライオリティ -->
+                        <div class="tab-pane fade" id="priority" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <table class="table shipping-table">
+                                        <thead>
+                                            <tr>
+                                                <th>重量 (kg)</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>US(西) 対象地域:</strong><br>• アイダホ • ユタ • アリゾナ • ネバダ<br>• カリフォルニア • オレゴン • ワシントン • その他">US西</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>US/MX 対象地域:</strong><br>• US(西部) • カナダ • メキシコ">US/MX</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>EU主要 対象国:</strong><br>• イギリス • ドイツ • イタリア • フランス<br>• スペイン • ベルギー • オランダ">EU主要</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-html="true" title="<strong>EU他 対象国:</strong><br>• オーストリア • チェコ • デンマーク • フィンランド<br>• ギリシャ • スロバキア • ハンガリー • アイルランド<br>• スウェーデン • ルクセンブルグ • モナコ • ノルウェー<br>• ポーランド • ポルトガル • スイス • リヒテンシュタイン">EU他</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="オーストラリア">豪州</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="ベトナム">ベトナム</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="シンガポール">SG</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="韓国">韓国</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="台湾">台湾</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="マレーシア">マレーシア</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="タイ">タイ</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="フィリピン">フィリピン</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="インドネシア">インドネシア</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="香港">香港</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="UAE">UAE</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="中国南部">中国南</th>
+                                                <th data-bs-toggle="tooltip" data-bs-placement="top" title="中国">中国</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="priority-rates">
+                                            <!-- JavaScript で動的に生成 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="shipping-info-card">
+                                        <h6><i class="fas fa-info-circle me-2"></i>配送情報</h6>
+                                        <ul class="list-unstyled" style="font-size: 0.75rem;">
+                                            <li><strong>配送日数:</strong> 2-3週間</li>
+                                            <li><strong>重量制限:</strong> ≤ 30kg</li>
+                                            <li><strong>寸法制限:</strong></li>
+                                            <li class="ms-3">長さ ≤ 150cm</li>
+                                            <li class="ms-3">長さ+2×(幅+高) ≤ 300cm</li>
+                                            <li><strong>追跡:</strong> なし</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <a href="/shipping" class="btn btn-primary me-3">
+                            <i class="fas fa-arrow-left me-2"></i>送料一覧に戻る
+                        </a>
+                        <a href="/" class="btn btn-outline-primary">
+                            <i class="fas fa-home me-2"></i>ホームに戻る
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // IP送料データ
+        const ipRates = {
+            'envelope': {
+                '0.5': {
+                    'us-west': 1646,
+                    'us-mx': 1612,
+                    'eu-major': 2698,
+                    'eu-other': 2800,
+                    'australia': 2200,
+                    'vietnam': 1900,
+                    'singapore': 1650,
+                    'korea': 1600,
+                    'taiwan': 1650,
+                    'malaysia': 1800,
+                    'thailand': 1900,
+                    'philippines': 2000,
+                    'indonesia': 2100,
+                    'hongkong': 1600,
+                    'uae': 2500,
+                    'china-south': 1500,
+                    'china': 1400
+                },
+                '1': {
+                    'us-west': 2000,
+                    'us-mx': 2100,
+                    'eu-major': 2400,
+                    'eu-other': 2500,
+                    'australia': 2200,
+                    'vietnam': 1900,
+                    'singapore': 1800,
+                    'korea': 1700,
+                    'taiwan': 1800,
+                    'malaysia': 1900,
+                    'thailand': 2000,
+                    'philippines': 2100,
+                    'indonesia': 2200,
+                    'hongkong': 1800,
+                    'uae': 2700,
+                    'china-south': 1700,
+                    'china': 1600
+                },
+                '2': {
+                    'us-west': 2200,
+                    'us-mx': 2300,
+                    'eu-major': 2600,
+                    'eu-other': 2700,
+                    'australia': 2400,
+                    'vietnam': 2100,
+                    'singapore': 2000,
+                    'korea': 1900,
+                    'taiwan': 2000,
+                    'malaysia': 2100,
+                    'thailand': 2200,
+                    'philippines': 2300,
+                    'indonesia': 2400,
+                    'hongkong': 2000,
+                    'uae': 2900,
+                    'china-south': 1900,
+                    'china': 1800
+                }
+            },
+            'pack': {
+                '0.5': {
+                    'us-west': 2220,
+                    'us-mx': 2180,
+                    'eu-major': 3200,
+                    'eu-other': 3300,
+                    'australia': 2800,
+                    'vietnam': 2400,
+                    'singapore': 2200,
+                    'korea': 2100,
+                    'taiwan': 2200,
+                    'malaysia': 2300,
+                    'thailand': 2400,
+                    'philippines': 2500,
+                    'indonesia': 2600,
+                    'hongkong': 2100,
+                    'uae': 3000,
+                    'china-south': 2000,
+                    'china': 1900
+                },
+                '1': {
+                    'us-west': 3086,
+                    'us-mx': 3040,
+                    'eu-major': 4200,
+                    'eu-other': 4350,
+                    'australia': 3600,
+                    'vietnam': 3200,
+                    'singapore': 3000,
+                    'korea': 2900,
+                    'taiwan': 3000,
+                    'malaysia': 3100,
+                    'thailand': 3200,
+                    'philippines': 3300,
+                    'indonesia': 3400,
+                    'hongkong': 2900,
+                    'uae': 3800,
+                    'china-south': 2800,
+                    'china': 2700
+                },
+                '1.5': {
+                    'us-west': 3952,
+                    'us-mx': 3900,
+                    'eu-major': 5200,
+                    'eu-other': 5400,
+                    'australia': 4400,
+                    'vietnam': 4000,
+                    'singapore': 3800,
+                    'korea': 3700,
+                    'taiwan': 3800,
+                    'malaysia': 3900,
+                    'thailand': 4000,
+                    'philippines': 4100,
+                    'indonesia': 4200,
+                    'hongkong': 3700,
+                    'uae': 4600,
+                    'china-south': 3600,
+                    'china': 3500
+                },
+                '2': {
+                    'us-west': 4818,
+                    'us-mx': 4760,
+                    'eu-major': 6200,
+                    'eu-other': 6450,
+                    'australia': 5200,
+                    'vietnam': 4800,
+                    'singapore': 4600,
+                    'korea': 4500,
+                    'taiwan': 4600,
+                    'malaysia': 4700,
+                    'thailand': 4800,
+                    'philippines': 4900,
+                    'indonesia': 5000,
+                    'hongkong': 4500,
+                    'uae': 5400,
+                    'china-south': 4400,
+                    'china': 4300
+                },
+                '2.5': {
+                    'us-west': 4521,
+                    'us-mx': 4480,
+                    'eu-major': 5800,
+                    'eu-other': 6000,
+                    'australia': 4900,
+                    'vietnam': 4500,
+                    'singapore': 4300,
+                    'korea': 4200,
+                    'taiwan': 4300,
+                    'malaysia': 4400,
+                    'thailand': 4500,
+                    'philippines': 4600,
+                    'indonesia': 4700,
+                    'hongkong': 4200,
+                    'uae': 5100,
+                    'china-south': 4100,
+                    'china': 4000
+                }
+            },
+            'priority': {}
+        };
+
+        // テーブルを動的に生成
+        function populateIPTables() {
+            Object.keys(ipRates).forEach(serviceType => {
+                const tableBody = document.getElementById(`${serviceType}-rates`);
+                if (!tableBody) return;
+
+                const rates = ipRates[serviceType];
+                const sortedWeights = Object.keys(rates).sort((a, b) => parseFloat(a) - parseFloat(b));
+
+                sortedWeights.forEach(weight => {
+                    const row = document.createElement('tr');
+                    const weightData = rates[weight];
+                    
+                    row.innerHTML = `
+                        <td><strong>${weight}kg</strong></td>
+                        <td>¥${weightData['us-west'].toLocaleString()}</td>
+                        <td>¥${weightData['us-mx'].toLocaleString()}</td>
+                        <td>¥${weightData['eu-major'].toLocaleString()}</td>
+                        <td>¥${weightData['eu-other'].toLocaleString()}</td>
+                        <td>¥${weightData.australia.toLocaleString()}</td>
+                        <td>¥${weightData.vietnam.toLocaleString()}</td>
+                        <td>¥${weightData.singapore.toLocaleString()}</td>
+                        <td>¥${weightData.korea.toLocaleString()}</td>
+                        <td>¥${weightData.taiwan.toLocaleString()}</td>
+                        <td>¥${weightData.malaysia.toLocaleString()}</td>
+                        <td>¥${weightData.thailand.toLocaleString()}</td>
+                        <td>¥${weightData.philippines.toLocaleString()}</td>
+                        <td>¥${weightData.indonesia.toLocaleString()}</td>
+                        <td>¥${weightData.hongkong.toLocaleString()}</td>
+                        <td>¥${weightData.uae.toLocaleString()}</td>
+                        <td>¥${weightData['china-south'].toLocaleString()}</td>
+                        <td>¥${weightData.china.toLocaleString()}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            });
+        }
+
+        // ページ読み込み時にテーブルを生成
+        document.addEventListener('DOMContentLoaded', function() {
+            populateIPTables();
+            
+            // ツールチップを初期化
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>売上管理 - eBay自動出品・在庫管理システム</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #e8f4fd 0%, #f0f8ff 50%, #e6f3ff 100%);
+            color: #4a5568;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, #a8d8ff 0%, #b8e6ff 100%) !important;
+            border-bottom: 2px solid #87ceeb;
+            box-shadow: 0 2px 10px rgba(135, 206, 235, 0.2);
+        }
+        
+        .navbar-brand {
+            color: #2c5282 !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            border-right: 2px solid #b8e6ff;
+            min-height: calc(100vh - 80px);
+            padding: 2rem 0;
+            box-shadow: 2px 0 10px rgba(135, 206, 235, 0.1);
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-nav li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-nav a {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: #2c5282;
+            text-decoration: none;
+            border-radius: 0 25px 25px 0;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-nav a:hover {
+            background: linear-gradient(90deg, #b8e6ff 0%, #a8d8ff 100%);
+            color: #1a365d;
+            transform: translateX(5px);
+            border-left-color: #87ceeb;
+            text-decoration: none;
+        }
+        
+        .sidebar-nav a.active {
+            background: linear-gradient(90deg, #87ceeb 0%, #5f9ea0 100%);
+            color: white;
+            border-left-color: #2c5282;
+        }
+        
+        .sidebar-nav i {
+            width: 20px;
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            padding: 1.5rem;
+        }
+        
+        .sales-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #b8e6ff;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(135, 206, 235, 0.1);
+        }
+        
+        /* タブナビゲーションのスタイル */
+        .nav-tabs {
+            border-bottom: 2px solid #b8e6ff;
+            margin-bottom: 2rem;
+        }
+        
+        .nav-tabs .nav-link {
+            color: #2c5282;
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid transparent;
+            border-radius: 15px 15px 0 0;
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 5px;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            background: linear-gradient(135deg, #b8e6ff 0%, #a8d8ff 100%);
+            border-color: #87ceeb;
+            color: #1a365d;
+            transform: translateY(-2px);
+        }
+        
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(135deg, #87ceeb 0%, #5f9ea0 100%);
+            border-color: #87ceeb;
+            color: white;
+            box-shadow: 0 4px 15px rgba(135, 206, 235, 0.3);
+        }
+        
+        .nav-tabs .nav-link i {
+            margin-right: 8px;
+        }
+        
+        /* タブコンテンツのスタイル */
+        .tab-content {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 0 15px 15px 15px;
+            padding: 2rem;
+            border: 2px solid #b8e6ff;
+            border-top: none;
+            min-height: 600px;
+        }
+        
+        .tab-pane {
+            display: none;
+        }
+        
+        .tab-pane.active {
+            display: block;
+        }
+        
+        /* メルカリ入力フォームのコンパクト化 */
+        .mercari-form-card {
+            background: rgba(255, 255, 255, 0.8) !important;
+            border: 1px solid #b8e6ff !important;
+            padding: 0.75rem !important;
+        }
+        
+        .mercari-form-card .card-body {
+            padding: 0.5rem !important;
+        }
+        
+        .mercari-form-card .form-label {
+            font-size: 0.8rem !important;
+            margin-bottom: 0.25rem !important;
+            font-weight: 500 !important;
+        }
+        
+        .mercari-form-card .form-control {
+            height: 2rem !important;
+            font-size: 0.8rem !important;
+            padding: 0.25rem 0.5rem !important;
+        }
+        
+        .mercari-form-card .btn {
+            padding: 0.25rem 0.75rem !important;
+            font-size: 0.8rem !important;
+            height: 2rem !important;
+        }
+        
+        /* 数値入力の矢印（スピナー）を削除 */
+        .mercari-form-card input[type="number"]::-webkit-outer-spin-button,
+        .mercari-form-card input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .mercari-form-card input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        
+        /* カスタム幅の設定 */
+        .mercari-form-card .col-custom-1-5 {
+            flex: 0 0 13%;
+            max-width: 13%;
+        }
+        
+        .mercari-form-card .col-custom-1-5-small {
+            flex: 0 0 12%;
+            max-width: 12%;
+        }
+        
+        .mercari-form-card .col-custom-2-5 {
+            flex: 0 0 20.833333%;
+            max-width: 20.833333%;
+        }
+        
+        .mercari-form-card .col-custom-3-5 {
+            flex: 0 0 29.166667%;
+            max-width: 29.166667%;
+        }
+        
+        .sales-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #2c5282 0%, #5f9ea0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #87ceeb 0%, #5f9ea0 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 4px 15px rgba(135, 206, 235, 0.2);
+        }
+        
+        .stats-card h3 {
+            font-size: 1.2rem;
+            margin: 0;
+            font-weight: bold;
+        }
+        
+        .stats-card p {
+            margin: 2px 0 0 0;
+            opacity: 0.9;
+            font-size: 0.8rem;
+        }
+        
+        .sales-table {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(135, 206, 235, 0.1);
+        }
+        
+        .sales-table th {
+            background: linear-gradient(135deg, #b8e6ff 0%, #a8d8ff 100%);
+            color: #2c5282;
+            font-weight: bold;
+            border: none;
+            padding: 0.15rem 0.4rem;
+            font-size: 0.75rem;
+            height: 28px;
+        }
+        
+        .sales-table td {
+            border: 1px solid #b8e6ff;
+            padding: 0.15rem 0.4rem;
+            vertical-align: middle;
+            font-size: 0.75rem;
+            height: 28px;
+        }
+        
+        .sales-table td:nth-child(2) {
+            max-width: 200px;
+            word-wrap: break-word;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .shipping-input,
+        .cost-input {
+            width: 80px;
+            height: 24px;
+            font-size: 0.7rem;
+            padding: 0.05rem 0.3rem;
+            border: 1px solid #ced4da;
+            border-radius: 0.15rem;
+            -moz-appearance: textfield; /* Firefox */
+            line-height: 1.2;
+        }
+        
+        .shipping-input::-webkit-outer-spin-button,
+        .shipping-input::-webkit-inner-spin-button,
+        .cost-input::-webkit-outer-spin-button,
+        .cost-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        .shipping-input:focus,
+        .cost-input:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.15rem rgba(0, 123, 255, 0.25);
+            outline: none;
+        }
+        
+        .sales-table tr:hover {
+            background: rgba(184, 230, 255, 0.1);
+        }
+        
+        #sync-button,
+        #fetch-ebay-button {
+            font-size: 0.8rem;
+            padding: 0.3rem 0.8rem;
+        }
+        
+        #sync-button:disabled,
+        #fetch-ebay-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #87ceeb 0%, #5f9ea0 100%);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 25px;
+            padding: 10px 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(135, 206, 235, 0.3);
+            background: linear-gradient(135deg, #5f9ea0 0%, #87ceeb 100%);
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #b8e6ff;
+            padding: 0.75rem 1rem;
+        }
+        
+        .form-control:focus {
+            border-color: #87ceeb;
+            box-shadow: 0 0 0 0.2rem rgba(135, 206, 235, 0.25);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 1rem;
+        }
+        
+        .profit-positive {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .profit-negative {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .filter-section {
+            background: rgba(184, 230, 255, 0.1);
+            padding: 0.5rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            border: 1px solid #b8e6ff;
+        }
+        
+        .filter-section h5 {
+            font-size: 0.8rem;
+            margin-bottom: 0.4rem;
+        }
+        
+        .filter-section .form-label {
+            font-size: 0.7rem;
+            margin-bottom: 0.15rem;
+        }
+        
+        .filter-section .form-control {
+            padding: 0.3rem 0.5rem;
+            font-size: 0.7rem;
+        }
+        
+        .filter-section .btn {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.7rem;
+        }
+        
+        .badge {
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+        }
+        
+        .btn-outline-primary {
+            border-color: #87ceeb;
+            color: #2c5282;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: #87ceeb;
+            border-color: #87ceeb;
+            color: white;
+        }
+        
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .stats-card h3 {
+                font-size: 1.5rem;
+            }
+            
+            .sales-card {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ナビゲーションバー -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shopping-cart me-2"></i>
+                eBay自動出品システム
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 左サイドバー -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <ul class="sidebar-nav">
+                    <li>
+                        <a href="/calendar">
+                            <i class="fas fa-calendar-alt"></i>
+                            カレンダー
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/news">
+                            <i class="fas fa-link"></i>
+                            リンク集
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/bulk_search">
+                            <i class="fas fa-globe"></i>
+                            一括検索
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/shipping">
+                            <i class="fas fa-shipping-fast"></i>
+                            価格設定
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/listing">
+                            <i class="fas fa-tags"></i>
+                            eBay出品
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/ebay_treka">
+                            <i class="fas fa-gamepad"></i>
+                            eBayトレカ
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/inventory">
+                            <i class="fas fa-boxes"></i>
+                            在庫管理
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/sales" class="active">
+                            <i class="fas fa-chart-line"></i>
+                            売上管理
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- メインコンテンツ -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="sales-card">
+                    <!-- タブナビゲーション -->
+                    <ul class="nav nav-tabs" id="salesTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="ebay-tab" data-bs-toggle="tab" data-bs-target="#ebay-content" type="button" role="tab" aria-controls="ebay-content" aria-selected="true">
+                                <i class="fas fa-shopping-cart"></i>eBay
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="mercari-tab" data-bs-toggle="tab" data-bs-target="#mercari-content" type="button" role="tab" aria-controls="mercari-content" aria-selected="false">
+                                <i class="fas fa-store"></i>メルカリ
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <!-- タブコンテンツ -->
+                    <div class="tab-content" id="salesTabContent">
+                        <!-- eBayタブ -->
+                        <div class="tab-pane fade show active" id="ebay-content" role="tabpanel" aria-labelledby="ebay-tab">
+                    
+                    <!-- 売上サマリー -->
+                    <div class="row mb-2">
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <h3 id="total-sales">¥0</h3>
+                                <p><i class="fas fa-yen-sign me-2"></i>総売上</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                <h3 id="total-profit">¥0</h3>
+                                <p><i class="fas fa-chart-line me-2"></i>総利益</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                                <h3 id="total-orders">0</h3>
+                                <p><i class="fas fa-shopping-cart me-2"></i>総注文数</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                <h3 id="avg-order-value">¥0</h3>
+                                <p><i class="fas fa-calculator me-2"></i>平均注文額</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- フィルター -->
+                    <div class="filter-section">
+                        <h5 class="mb-3"><i class="fas fa-filter me-2"></i>期間フィルター</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="year-select" class="form-label">年</label>
+                                <select class="form-control" id="year-select">
+                                    <option value="2025">2025年</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="month-select" class="form-label">月</label>
+                                <select class="form-control" id="month-select">
+                                    <option value="">全月</option>
+                                    <option value="8">8月</option>
+                                    <option value="9">9月</option>
+                                    <option value="10">10月</option>
+                                    <option value="11">11月</option>
+                                    <option value="12">12月</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="period-select" class="form-label">期間</label>
+                                <select class="form-control" id="period-select">
+                                    <option value="all">全期間</option>
+                                    <option value="this-month">今月</option>
+                                    <option value="last-month">先月</option>
+                                    <option value="this-year">今年</option>
+                                    <option value="last-year">昨年</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" onclick="applyFilter()">
+                                    <i class="fas fa-search me-2"></i>フィルター適用
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 売上グラフ -->
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h5 class="mb-0 section-title"><i class="fas fa-chart-bar me-2"></i>売上推移</h5>
+                            <button class="btn btn-sm btn-outline-primary" onclick="toggleChart()">
+                                <i class="fas fa-chevron-down" id="chart-chevron" style="transition: transform 0.3s ease;"></i>
+                            </button>
+                        </div>
+                        <div id="chart-content" style="display: none;">
+                            <div class="chart-container">
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 売上データ一覧 -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0 section-title"><i class="fas fa-table me-2"></i>売上データ一覧</h5>
+                            <div>
+                                <button type="button" class="btn btn-outline-primary btn-sm me-2" id="fetch-ebay-button" onclick="fetchEbayData()">
+                                    <i class="fas fa-download me-1"></i>eBay取得
+                                </button>
+                                <button type="button" class="btn btn-primary btn-sm" id="sync-button" onclick="syncSalesData()">
+                                    <i class="fas fa-sync-alt me-1"></i>同期
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover sales-table">
+                                <thead>
+                                    <tr>
+                                        <th>注文日</th>
+                                        <th>商品名</th>
+                                        <th>売上額</th>
+                                        <th>仕入額</th>
+                                        <th>送料</th>
+                                        <th>利益</th>
+                                        <th>利益率</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sales-table-body">
+                                    <!-- データはJavaScriptで動的に生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 月別集計 -->
+                    <div>
+                        <h5 class="mb-3 section-title"><i class="fas fa-calendar-alt me-2"></i>月別売上集計</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover sales-table">
+                                <thead>
+                                    <tr>
+                                        <th>年月</th>
+                                        <th>売上額</th>
+                                        <th>仕入額</th>
+                                        <th>利益</th>
+                                        <th>利益率</th>
+                                        <th>注文数</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="monthly-summary-body">
+                                    <!-- データはJavaScriptで動的に生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                        </div>
+                        
+                        <!-- メルカリタブ -->
+                        <div class="tab-pane fade" id="mercari-content" role="tabpanel" aria-labelledby="mercari-tab">
+                            <!-- メルカリ売上サマリー -->
+                            <div class="row mb-4">
+                                <div class="col-md-3">
+                                    <div class="stats-card" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);">
+                                        <h3 id="mercari-total-sales">¥0</h3>
+                                        <p><i class="fas fa-yen-sign me-2"></i>総売上</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stats-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                        <h3 id="mercari-total-profit">¥0</h3>
+                                        <p><i class="fas fa-chart-line me-2"></i>総利益</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stats-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                                        <h3 id="mercari-total-orders">0</h3>
+                                        <p><i class="fas fa-shopping-bag me-2"></i>総注文数</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stats-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                        <h3 id="mercari-avg-profit">0%</h3>
+                                        <p><i class="fas fa-percentage me-2"></i>平均利益率</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- メルカリ売上グラフ -->
+                            <div class="mb-4">
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <h5 class="mb-0 section-title"><i class="fas fa-chart-bar me-2"></i>メルカリ売上推移</h5>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="toggleMercariChart()">
+                                        <i class="fas fa-chevron-down" id="mercari-chart-chevron" style="transition: transform 0.3s ease;"></i>
+                                    </button>
+                                </div>
+                                <div id="mercari-chart-content" style="display: none;">
+                                    <div class="chart-container">
+                                        <canvas id="mercariSalesChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- メルカリ売上データ入力フォーム -->
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0 section-title"><i class="fas fa-plus me-2"></i>売上データ入力</h5>
+                                </div>
+                                
+                                <!-- データ入力フォーム -->
+                                <div class="card mb-3 mercari-form-card">
+                                    <div class="card-body">
+                                        <div class="row mb-2">
+                                            <div class="col-md-2">
+                                                <label for="mercari-order-date" class="form-label">注文日</label>
+                                                <input type="date" class="form-control" id="mercari-order-date" value="">
+                                            </div>
+                                            <div class="col-custom-3-5">
+                                                <label for="mercari-product-name" class="form-label">商品名</label>
+                                                <input type="text" class="form-control" id="mercari-product-name" placeholder="商品名を入力">
+                                            </div>
+                                            <div class="col-custom-1-5">
+                                                <label for="mercari-sales-amount" class="form-label">売上額</label>
+                                                <input type="number" class="form-control" id="mercari-sales-amount" placeholder="0" min="0">
+                                            </div>
+                                            <div class="col-custom-1-5">
+                                                <label for="mercari-purchase-amount" class="form-label">仕入額</label>
+                                                <input type="number" class="form-control" id="mercari-purchase-amount" placeholder="0" min="0">
+                                            </div>
+                                            <div class="col-custom-1-5">
+                                                <label for="mercari-shipping-cost" class="form-label">送料</label>
+                                                <input type="number" class="form-control" id="mercari-shipping-cost" placeholder="0" min="0">
+                                            </div>
+                                            <div class="col-custom-1-5-small">
+                                                <label class="form-label">&nbsp;</label>
+                                                <button type="button" class="btn btn-primary d-block w-100" onclick="addMercariData()">
+                                                    追加
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- メルカリ売上データ一覧 -->
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0 section-title"><i class="fas fa-table me-2"></i>メルカリ売上データ一覧</h5>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-hover sales-table">
+                                        <thead>
+                                            <tr>
+                                                <th>注文日</th>
+                                                <th>商品名</th>
+                                                <th>売上額</th>
+                                                <th>仕入額</th>
+                                                <th>送料</th>
+                                                <th>利益</th>
+                                                <th>利益率</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="mercari-sales-table-body">
+                                            <!-- メルカリデータはJavaScriptで動的に生成 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <!-- メルカリ月別集計 -->
+                            <div>
+                                <h5 class="mb-3 section-title"><i class="fas fa-calendar-alt me-2"></i>メルカリ月別売上集計</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-hover sales-table">
+                                        <thead>
+                                            <tr>
+                                                <th>年月</th>
+                                                <th>売上額</th>
+                                                <th>仕入額</th>
+                                                <th>利益</th>
+                                                <th>利益率</th>
+                                                <th>注文数</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="mercari-monthly-summary-body">
+                                            <!-- メルカリ月別データはJavaScriptで動的に生成 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 売上データ（データベースから取得）
+        let sampleSalesData = [];
+
+        let salesChart;
+        let filteredData = [];
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSalesDataFromDB();
+        });
+
+        // データベースからデータを読み込み
+        async function loadSalesDataFromDB() {
+            try {
+                const response = await fetch('/api/sales-data-from-db');
+                const result = await response.json();
+                
+                if (result.success && result.data && result.data.sales_data && result.data.sales_data.length > 0) {
+                    sampleSalesData = result.data.sales_data;
+                    filteredData = [...sampleSalesData];
+                    
+                    updateTableDirectly();
+                    updateSummary();
+                    updateMonthlySummary();
+                    createSalesChart();
+                } else {
+                    loadSampleData();
+                }
+            } catch (error) {
+                loadSampleData();
+            }
+        }
+
+        // テーブルを直接更新
+        function updateTableDirectly() {
+            const tbody = document.getElementById('sales-table-body');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">売上データがありません</td></tr>';
+                return;
+            }
+            
+            filteredData.forEach((item, index) => {
+                const shortProduct = item.product && item.product.length > 50 ? item.product.substring(0, 50) + '...' : (item.product || '商品名不明');
+                const exchangeRate = 150;
+                const salesYen = (item.sales || 0) * exchangeRate;
+                const costYen = (item.cost || 0) * exchangeRate;
+                const shippingYen = (item.shipping || 0) * exchangeRate;
+                
+                const overseasFee = (item.sales || 0) * 0.0135;
+                const ebayFee = (item.sales || 0) * 0.136;
+                const payoneerFee = (item.sales || 0) * 0.02;
+                const totalFees = overseasFee + ebayFee + payoneerFee;
+                const netAmount = (item.sales || 0) - totalFees;
+                const netAmountYen = netAmount * exchangeRate;
+                
+                const profitYen = netAmountYen - costYen - shippingYen;
+                const profitRateYen = salesYen > 0 ? (profitYen / salesYen * 100) : 0;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.date || '日付不明'}</td>
+                    <td title="${item.product || ''}">${shortProduct}</td>
+                    <td>$${(item.sales || 0).toFixed(2)}</td>
+                    <td><input type="number" class="form-control form-control-sm cost-input" value="${Math.round(costYen)}" step="1" min="0" data-index="${index}" data-original="${item.cost || 0}"></td>
+                    <td><input type="number" class="form-control form-control-sm shipping-input" value="${Math.round(shippingYen)}" step="1" min="0" data-index="${index}" data-original="${item.shipping || 0}"></td>
+                    <td class="${profitYen >= 0 ? 'profit-positive' : 'profit-negative'}">¥${Math.round(profitYen).toLocaleString()}</td>
+                    <td class="${profitYen >= 0 ? 'profit-positive' : 'profit-negative'}">${profitRateYen.toFixed(1)}%</td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            addInputEventListeners();
+        }
+
+        // 入力フィールドのイベントリスナーを追加
+        function addInputEventListeners() {
+            const tbody = document.getElementById('sales-table-body');
+            if (!tbody) return;
+
+            // 送料入力フィールドにイベントリスナーを追加
+            const shippingInputs = tbody.querySelectorAll('.shipping-input');
+            shippingInputs.forEach((input, i) => {
+                input.addEventListener('input', function() {
+                    const index = parseInt(this.dataset.index);
+                    const newShippingYen = parseFloat(this.value) || 0;
+                    
+                    const exchangeRate = 150;
+                    filteredData[index].shipping = newShippingYen / exchangeRate;
+                    
+                    updateRowProfit(index);
+                    updateSummary();
+                    updateMonthlySummary();
+                });
+            });
+            
+            // 仕入額入力フィールドにイベントリスナーを追加
+            const costInputs = tbody.querySelectorAll('.cost-input');
+            costInputs.forEach((input, i) => {
+                input.addEventListener('input', function() {
+                    const index = parseInt(this.dataset.index);
+                    const newCostYen = parseFloat(this.value) || 0;
+                    
+                    const exchangeRate = 150;
+                    filteredData[index].cost = newCostYen / exchangeRate;
+                    
+                    updateRowProfit(index);
+                    updateSummary();
+                    updateMonthlySummary();
+                });
+            });
+        }
+
+        // 行の利益を再計算
+        function updateRowProfit(index) {
+            const item = filteredData[index];
+            const exchangeRate = 150;
+            const sales = item.sales || 0;
+            
+            // 手数料計算
+            const overseasFee = sales * 0.0135;
+            const ebayFee = sales * 0.136;
+            const payoneerFee = sales * 0.02;
+            const totalFees = overseasFee + ebayFee + payoneerFee;
+            const netAmount = sales - totalFees;
+            const netAmountYen = netAmount * exchangeRate;
+            
+            // 仕入額と送料を取得
+            const costInput = document.querySelector(`[data-index="${index}"].cost-input`);
+            const shippingInput = document.querySelector(`[data-index="${index}"].shipping-input`);
+            const costYen = costInput ? (parseFloat(costInput.value) || 0) : 0;
+            const shippingYen = shippingInput ? (parseFloat(shippingInput.value) || 0) : 0;
+            
+            // 利益計算
+            const profitYen = netAmountYen - costYen - shippingYen;
+            const profitRateYen = sales > 0 ? (profitYen / (sales * exchangeRate) * 100) : 0;
+            
+            // 利益と利益率を更新
+            const row = costInput ? costInput.closest('tr') : shippingInput.closest('tr');
+            if (row) {
+                const profitCell = row.querySelector('td:nth-child(6)'); // 6番目のセルが利益
+                const profitRateCell = row.querySelector('td:nth-child(7)'); // 7番目のセルが利益率
+                
+                if (profitCell) {
+                    profitCell.textContent = `¥${Math.round(profitYen).toLocaleString()}`;
+                    profitCell.className = profitYen >= 0 ? 'profit-positive' : 'profit-negative';
+                }
+                
+                if (profitRateCell) {
+                    profitRateCell.textContent = `${profitRateYen.toFixed(1)}%`;
+                    profitRateCell.className = profitYen >= 0 ? 'profit-positive' : 'profit-negative';
+                }
+            }
+        }
+
+        // サンプルデータを読み込み
+        function loadSampleData() {
+            sampleSalesData = [
+                {
+                    id: 1,
+                    date: '2025-08-15',
+                    product: 'iPhone 15 Pro',
+                    sales: 70.0,
+                    cost: 36.4,
+                    shipping: 0.0,
+                    status: '完了'
+                },
+                {
+                    id: 2,
+                    date: '2025-08-14',
+                    product: 'MacBook Air M2',
+                    sales: 26.0,
+                    cost: 15.6,
+                    shipping: 0.0,
+                    status: '完了'
+                },
+                {
+                    id: 3,
+                    date: '2025-08-13',
+                    product: 'AirPods Pro',
+                    sales: 35.0,
+                    cost: 25.0,
+                    shipping: 2.0,
+                    status: '配送中'
+                }
+            ];
+            filteredData = [...sampleSalesData];
+            
+            updateSummary();
+            updateSalesTable();
+            updateMonthlySummary();
+            createSalesChart();
+        }
+
+
+
+        // サマリー更新
+        function updateSummary() {
+            let totalSales = 0;
+            let totalCost = 0;
+            let totalShipping = 0;
+            let totalProfit = 0;
+            
+            filteredData.forEach(item => {
+                // 手数料込みで計算
+                const sales = item.sales || 0; // 安全な値取得
+                const overseasFee = sales * 0.0135;
+                const ebayFee = sales * 0.136;
+                const payoneerFee = sales * 0.02;
+                const totalFees = overseasFee + ebayFee + payoneerFee;
+                const netAmount = sales - totalFees;
+                
+                totalSales += netAmount;
+                totalCost += (item.cost || 0);
+                totalShipping += (item.shipping || 0);
+            });
+            
+            totalProfit = totalSales - totalCost - totalShipping;
+            const totalOrders = filteredData.length;
+            const avgOrderValue = totalOrders > 0 ? totalSales / totalOrders : 0;
+
+            // 円換算（1ドル=150円）
+            const exchangeRate = 150;
+            const totalSalesYen = totalSales * exchangeRate;
+            const totalProfitYen = totalProfit * exchangeRate;
+            const avgOrderValueYen = avgOrderValue * exchangeRate;
+            
+            document.getElementById('total-sales').textContent = '¥' + Math.round(totalSalesYen).toLocaleString();
+            document.getElementById('total-profit').textContent = '¥' + Math.round(totalProfitYen).toLocaleString();
+            document.getElementById('total-orders').textContent = totalOrders.toLocaleString();
+            document.getElementById('avg-order-value').textContent = '¥' + Math.round(avgOrderValueYen).toLocaleString();
+        }
+
+        // 売上テーブル更新
+        function updateSalesTable() {
+            const tbody = document.getElementById('sales-table-body');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+
+            if (filteredData.length === 0) {
+                if (sampleSalesData.length > 0) {
+                    filteredData = [...sampleSalesData];
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">売上データがありません</td></tr>';
+                    return;
+                }
+            }
+
+            filteredData.forEach((item, index) => {
+                const shortProduct = item.product && item.product.length > 50 ? item.product.substring(0, 50) + '...' : (item.product || '商品名不明');
+                const exchangeRate = 150;
+                const salesYen = (item.sales || 0) * exchangeRate;
+                const costYen = (item.cost || 0) * exchangeRate;
+                const shippingYen = (item.shipping || 0) * exchangeRate;
+                
+                const overseasFee = (item.sales || 0) * 0.0135;
+                const ebayFee = (item.sales || 0) * 0.136;
+                const payoneerFee = (item.sales || 0) * 0.02;
+                const totalFees = overseasFee + ebayFee + payoneerFee;
+                const netAmount = (item.sales || 0) - totalFees;
+                const netAmountYen = netAmount * exchangeRate;
+                
+                const profitYen = netAmountYen - costYen - shippingYen;
+                // 利益率は売上金額（手数料差し引き前）に対する利益の割合
+                const profitRateYen = salesYen > 0 ? (profitYen / salesYen * 100) : 0;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.date || '日付不明'}</td>
+                    <td title="${item.product || ''}">${shortProduct}</td>
+                    <td>$${(item.sales || 0).toFixed(2)}</td>
+                    <td><input type="number" class="form-control form-control-sm cost-input" value="${Math.round(costYen)}" step="1" min="0" data-index="${index}" data-original="${item.cost || 0}"></td>
+                    <td><input type="number" class="form-control form-control-sm shipping-input" value="${Math.round(shippingYen)}" step="1" min="0" data-index="${index}" data-original="${item.shipping || 0}"></td>
+                    <td class="${profitYen >= 0 ? 'profit-positive' : 'profit-negative'}">¥${Math.round(profitYen).toLocaleString()}</td>
+                    <td class="${profitYen >= 0 ? 'profit-positive' : 'profit-negative'}">${profitRateYen.toFixed(1)}%</td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            addInputEventListeners();
+        }
+
+        // 月別集計更新
+        function updateMonthlySummary() {
+            const monthlyData = {};
+            
+            filteredData.forEach(item => {
+                const monthKey = item.date.substring(0, 7); // YYYY-MM
+                if (!monthlyData[monthKey]) {
+                    monthlyData[monthKey] = {
+                        sales: 0,
+                        cost: 0,
+                        shipping: 0,
+                        orders: 0,
+                        orderIds: new Set() // 重複注文を避けるため
+                    };
+                }
+                // 手数料込みで計算
+                const overseasFee = item.sales * 0.0135;
+                const ebayFee = item.sales * 0.136;
+                const payoneerFee = item.sales * 0.02;
+                const totalFees = overseasFee + ebayFee + payoneerFee;
+                const netAmount = item.sales - totalFees;
+                
+                monthlyData[monthKey].sales += netAmount;
+                monthlyData[monthKey].cost += item.cost;
+                monthlyData[monthKey].shipping += item.shipping;
+                
+                // 注文IDで重複を避ける
+                if (item.order_id) {
+                    monthlyData[monthKey].orderIds.add(item.order_id);
+                } else {
+                    monthlyData[monthKey].orders += 1;
+                }
+            });
+
+            const tbody = document.getElementById('monthly-summary-body');
+            tbody.innerHTML = '';
+
+            if (Object.keys(monthlyData).length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">月別データがありません</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            Object.keys(monthlyData).sort().reverse().forEach(month => {
+                const data = monthlyData[month];
+                const profit = data.sales - data.cost - data.shipping;
+                const profitRate = data.sales > 0 ? (profit / data.sales * 100) : 0;
+                
+                // 注文数の計算（orderIdsがある場合はその数、ない場合はorders）
+                const orderCount = data.orderIds.size > 0 ? data.orderIds.size : data.orders;
+                
+                const row = document.createElement('tr');
+                // 円換算（1ドル=150円）
+                const exchangeRate = 150;
+                const salesYen = data.sales * exchangeRate;
+                const costYen = data.cost * exchangeRate;
+                const profitYen = profit * exchangeRate;
+                
+                row.innerHTML = `
+                    <td>${month}</td>
+                    <td>$${data.sales.toFixed(2)}</td>
+                    <td>¥${Math.round(costYen).toLocaleString()}</td>
+                    <td class="${profit >= 0 ? 'profit-positive' : 'profit-negative'}">¥${Math.round(profitYen).toLocaleString()}</td>
+                    <td class="${profit >= 0 ? 'profit-positive' : 'profit-negative'}">${profitRate.toFixed(1)}%</td>
+                    <td>${orderCount}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // 売上グラフ作成
+        function createSalesChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            // 月別データを準備
+            const monthlyData = {};
+            filteredData.forEach(item => {
+                const monthKey = item.date.substring(0, 7);
+                if (!monthlyData[monthKey]) {
+                    monthlyData[monthKey] = { sales: 0, profit: 0 };
+                }
+                // 手数料込みで計算
+                const overseasFee = item.sales * 0.0135;
+                const ebayFee = item.sales * 0.136;
+                const payoneerFee = item.sales * 0.02;
+                const totalFees = overseasFee + ebayFee + payoneerFee;
+                const netAmount = item.sales - totalFees;
+                monthlyData[monthKey].sales += netAmount;
+                
+                // eBay APIから取得したデータの場合は、既に計算済みの利益を使用
+                if (item.profit !== undefined) {
+                    monthlyData[monthKey].profit += item.profit;
+                } else {
+                    // 手数料込みで利益計算
+                    const overseasFee = item.sales * 0.0135;
+                    const ebayFee = item.sales * 0.136;
+                    const payoneerFee = item.sales * 0.02;
+                    const totalFees = overseasFee + ebayFee + payoneerFee;
+                    const netAmount = item.sales - totalFees;
+                    monthlyData[monthKey].profit += (netAmount - item.cost - item.shipping);
+                }
+            });
+
+            const months = Object.keys(monthlyData).sort();
+            const exchangeRate = 150;
+            const salesData = months.map(month => monthlyData[month].sales * exchangeRate);
+            const profitData = months.map(month => monthlyData[month].profit * exchangeRate);
+
+            if (salesChart) {
+                salesChart.destroy();
+            }
+
+            // データがない場合の処理
+            if (months.length === 0) {
+                ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+                ctx.fillStyle = '#666';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('データがありません', ctx.canvas.width / 2, ctx.canvas.height / 2);
+                return;
+            }
+
+            salesChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: '売上額（円）',
+                        data: salesData,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: '利益（円）',
+                        data: profitData,
+                        borderColor: '#f093fb',
+                        backgroundColor: 'rgba(240, 147, 251, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '¥' + Math.round(value).toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // eBayデータを手動で取得
+        async function fetchEbayData() {
+            const fetchButton = document.getElementById('fetch-ebay-button');
+            const originalText = fetchButton.innerHTML;
+            
+            try {
+                fetchButton.disabled = true;
+                fetchButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>eBayから取得中...';
+                
+                const response = await fetch('/api/sales-data');
+                const result = await response.json();
+                
+                if (result.success) {
+                    sampleSalesData = result.data.sales_data || [];
+                    filteredData = [...sampleSalesData];
+                    
+                    updateTableDirectly();
+                    updateSummary();
+                    updateMonthlySummary();
+                    createSalesChart();
+                    
+                    await syncSalesDataToDB();
+                    
+                    showNotification(`eBayから${sampleSalesData.length}件の最新データを取得し、データベースに保存しました`, 'success');
+                } else {
+                    throw new Error(result.error || 'eBayデータの取得に失敗しました');
+                }
+                
+            } catch (error) {
+                showNotification('eBayデータの取得に失敗しました: ' + error.message, 'error');
+            } finally {
+                fetchButton.disabled = false;
+                fetchButton.innerHTML = originalText;
+            }
+        }
+        
+        // 取得したデータをデータベースに同期
+        async function syncSalesDataToDB() {
+            try {
+                const response = await fetch('/api/sync-sales-data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        sales_data: sampleSalesData
+                    })
+                });
+                
+                const result = await response.json();
+            } catch (error) {
+                // エラーハンドリング
+            }
+        }
+
+        // 売上データを同期
+        async function syncSalesData() {
+            const syncButton = document.getElementById('sync-button');
+            const originalText = syncButton.innerHTML;
+            
+            try {
+                syncButton.disabled = true;
+                syncButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>同期中...';
+                
+                const response = await fetch('/api/sync-sales-data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        sales_data: filteredData
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('売上データを同期しました', 'success');
+                } else {
+                    throw new Error(result.error || '同期に失敗しました');
+                }
+                
+            } catch (error) {
+                showNotification('同期に失敗しました: ' + error.message, 'error');
+            } finally {
+                syncButton.disabled = false;
+                syncButton.innerHTML = originalText;
+            }
+        }
+        
+        // 通知を表示する関数
+        function showNotification(message, type = 'info') {
+            // 既存の通知を削除
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // 新しい通知を作成
+            const notification = document.createElement('div');
+            notification.className = `notification alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} alert-dismissible fade show`;
+            notification.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // 3秒後に自動削除
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        // フィルター適用
+        function applyFilter() {
+            const year = document.getElementById('year-select').value;
+            const month = document.getElementById('month-select').value;
+            const period = document.getElementById('period-select').value;
+
+            filteredData = sampleSalesData.filter(item => {
+                const itemDate = new Date(item.date);
+                const itemYear = itemDate.getFullYear().toString();
+                const itemMonth = (itemDate.getMonth() + 1).toString();
+
+                // 年フィルター
+                if (year && itemYear !== year) return false;
+
+                // 月フィルター
+                if (month && itemMonth !== month) return false;
+
+                // 期間フィルター
+                const now = new Date();
+                switch (period) {
+                    case 'this-month':
+                        return itemDate.getMonth() === now.getMonth() && itemDate.getFullYear() === now.getFullYear();
+                    case 'last-month':
+                        const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1);
+                        return itemDate.getMonth() === lastMonth.getMonth() && itemDate.getFullYear() === lastMonth.getFullYear();
+                    case 'this-year':
+                        return itemDate.getFullYear() === now.getFullYear();
+                    case 'last-year':
+                        return itemDate.getFullYear() === now.getFullYear() - 1;
+                    default:
+                        return true;
+                }
+            });
+
+            updateSummary();
+            updateSalesTable();
+            updateMonthlySummary();
+            createSalesChart();
+        }
+
+        // グラフの表示/非表示切り替え
+        function toggleChart() {
+            const content = document.getElementById('chart-content');
+            const chevron = document.getElementById('chart-chevron');
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                chevron.style.transform = 'rotate(180deg)';
+            } else {
+                content.style.display = 'none';
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // メルカリ関連の変数
+        let mercariSalesData = [];
+        let mercariSalesChart;
+        let filteredMercariData = [];
+
+        // メルカリデータの読み込み
+        async function loadMercariSalesData() {
+            try {
+                // メルカリAPIエンドポイント（実装時に変更）
+                const response = await fetch('/api/mercari-sales-data');
+                const result = await response.json();
+                
+                if (result.success && result.data && result.data.length > 0) {
+                    mercariSalesData = result.data;
+                    filteredMercariData = [...mercariSalesData];
+                    
+                    updateMercariTable();
+                    updateMercariSummary();
+                    updateMercariChart();
+                } else {
+                    // サンプルデータを使用
+                    loadSampleMercariData();
+                }
+            } catch (error) {
+                console.error('メルカリデータの読み込みエラー:', error);
+                loadSampleMercariData();
+            }
+        }
+
+        // サンプルメルカリデータ
+        function loadSampleMercariData() {
+            mercariSalesData = [];
+            filteredMercariData = [...mercariSalesData];
+            updateMercariTable();
+            updateMercariSummary();
+        }
+
+        // メルカリテーブル更新
+        function updateMercariTable() {
+            const tbody = document.getElementById('mercari-sales-table-body');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            filteredMercariData.forEach(order => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${order.orderDate}</td>
+                    <td title="${order.productName}">${order.productName}</td>
+                    <td>¥${order.salesAmount.toLocaleString()}</td>
+                    <td>¥${order.purchaseAmount.toLocaleString()}</td>
+                    <td>¥${order.shippingCost.toLocaleString()}</td>
+                    <td>¥${order.profit.toLocaleString()}</td>
+                    <td>${order.profitRate.toFixed(1)}%</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editMercariData(${order.id})" title="編集">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteMercariData(${order.id})" title="削除">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+            });
+        }
+
+        // メルカリサマリー更新
+        function updateMercariSummary() {
+            const totalSales = filteredMercariData.reduce((sum, order) => sum + order.salesAmount, 0);
+            const totalProfit = filteredMercariData.reduce((sum, order) => sum + order.profit, 0);
+            const totalOrders = filteredMercariData.length;
+            const avgProfitRate = totalOrders > 0 ? (totalProfit / totalSales * 100) : 0;
+
+            document.getElementById('mercari-total-sales').textContent = `¥${totalSales.toLocaleString()}`;
+            document.getElementById('mercari-total-profit').textContent = `¥${totalProfit.toLocaleString()}`;
+            document.getElementById('mercari-total-orders').textContent = totalOrders;
+            document.getElementById('mercari-avg-profit').textContent = `${avgProfitRate.toFixed(1)}%`;
+        }
+
+        // メルカリグラフ更新
+        function updateMercariChart() {
+            const ctx = document.getElementById('mercariSalesChart');
+            if (!ctx) return;
+
+            if (mercariSalesChart) {
+                mercariSalesChart.destroy();
+            }
+
+            const dates = [...new Set(filteredMercariData.map(order => order.orderDate))].sort();
+            const salesData = dates.map(date => {
+                const dayOrders = filteredMercariData.filter(order => order.orderDate === date);
+                return dayOrders.reduce((sum, order) => sum + order.salesAmount, 0);
+            });
+
+            mercariSalesChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'メルカリ売上',
+                        data: salesData,
+                        borderColor: '#ff6b6b',
+                        backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '¥' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // メルカリグラフの表示切り替え
+        function toggleMercariChart() {
+            const content = document.getElementById('mercari-chart-content');
+            const chevron = document.getElementById('mercari-chart-chevron');
+            
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                chevron.style.transform = 'rotate(180deg)';
+                // グラフを再描画
+                setTimeout(() => updateMercariChart(), 100);
+            } else {
+                content.style.display = 'none';
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // メルカリデータ追加
+        function addMercariData() {
+            const orderDate = document.getElementById('mercari-order-date').value;
+            const productName = document.getElementById('mercari-product-name').value;
+            const salesAmount = parseFloat(document.getElementById('mercari-sales-amount').value) || 0;
+            const purchaseAmount = parseFloat(document.getElementById('mercari-purchase-amount').value) || 0;
+            const shippingCost = parseFloat(document.getElementById('mercari-shipping-cost').value) || 0;
+
+            // バリデーション
+            if (!orderDate) {
+                alert('注文日を入力してください');
+                return;
+            }
+            if (!productName.trim()) {
+                alert('商品名を入力してください');
+                return;
+            }
+            if (salesAmount <= 0) {
+                alert('売上額を入力してください');
+                return;
+            }
+
+            // 利益計算
+            const profit = salesAmount - purchaseAmount - shippingCost;
+            const profitRate = salesAmount > 0 ? (profit / salesAmount * 100) : 0;
+
+            // 新しいデータを作成
+            const newData = {
+                id: Date.now(), // 簡易ID
+                orderDate: orderDate,
+                productName: productName.trim(),
+                salesAmount: salesAmount,
+                purchaseAmount: purchaseAmount,
+                shippingCost: shippingCost,
+                profit: profit,
+                profitRate: profitRate
+            };
+
+            // データを追加
+            mercariSalesData.push(newData);
+            filteredMercariData = [...mercariSalesData];
+
+            // 表示を更新
+            updateMercariTable();
+            updateMercariSummary();
+            updateMercariChart();
+
+            // フォームをクリア
+            clearMercariForm();
+
+            alert('データを追加しました');
+        }
+
+        // メルカリフォームクリア
+        function clearMercariForm() {
+            document.getElementById('mercari-order-date').value = '';
+            document.getElementById('mercari-product-name').value = '';
+            document.getElementById('mercari-sales-amount').value = '';
+            document.getElementById('mercari-purchase-amount').value = '';
+            document.getElementById('mercari-shipping-cost').value = '';
+        }
+
+        // メルカリデータ削除
+        function deleteMercariData(id) {
+            if (confirm('このデータを削除しますか？')) {
+                mercariSalesData = mercariSalesData.filter(item => item.id !== id);
+                filteredMercariData = [...mercariSalesData];
+                
+                updateMercariTable();
+                updateMercariSummary();
+                updateMercariChart();
+            }
+        }
+
+        // メルカリデータ編集
+        function editMercariData(id) {
+            const data = mercariSalesData.find(item => item.id === id);
+            if (!data) return;
+
+            // フォームに値を設定
+            document.getElementById('mercari-order-date').value = data.orderDate;
+            document.getElementById('mercari-product-name').value = data.productName;
+            document.getElementById('mercari-sales-amount').value = data.salesAmount;
+            document.getElementById('mercari-purchase-amount').value = data.purchaseAmount;
+            document.getElementById('mercari-shipping-cost').value = data.shippingCost;
+
+            // 編集モードに設定
+            window.editingMercariId = id;
+            
+            // ボタンを更新
+            const button = document.querySelector('button[onclick="addMercariData()"]');
+            button.innerHTML = '<i class="fas fa-save me-1"></i>データ更新';
+            button.onclick = updateMercariData;
+        }
+
+        // メルカリデータ更新
+        function updateMercariData() {
+            const id = window.editingMercariId;
+            if (!id) return;
+
+            const orderDate = document.getElementById('mercari-order-date').value;
+            const productName = document.getElementById('mercari-product-name').value;
+            const salesAmount = parseFloat(document.getElementById('mercari-sales-amount').value) || 0;
+            const purchaseAmount = parseFloat(document.getElementById('mercari-purchase-amount').value) || 0;
+            const shippingCost = parseFloat(document.getElementById('mercari-shipping-cost').value) || 0;
+
+            // バリデーション
+            if (!orderDate) {
+                alert('注文日を入力してください');
+                return;
+            }
+            if (!productName.trim()) {
+                alert('商品名を入力してください');
+                return;
+            }
+            if (salesAmount <= 0) {
+                alert('売上額を入力してください');
+                return;
+            }
+
+            // 利益計算
+            const profit = salesAmount - purchaseAmount - shippingCost;
+            const profitRate = salesAmount > 0 ? (profit / salesAmount * 100) : 0;
+
+            // データを更新
+            const index = mercariSalesData.findIndex(item => item.id === id);
+            if (index !== -1) {
+                mercariSalesData[index] = {
+                    id: id,
+                    orderDate: orderDate,
+                    productName: productName.trim(),
+                    salesAmount: salesAmount,
+                    purchaseAmount: purchaseAmount,
+                    shippingCost: shippingCost,
+                    profit: profit,
+                    profitRate: profitRate
+                };
+                filteredMercariData = [...mercariSalesData];
+
+                // 表示を更新
+                updateMercariTable();
+                updateMercariSummary();
+                updateMercariChart();
+
+                // フォームをクリア
+                clearMercariForm();
+                window.editingMercariId = null;
+
+                // ボタンを元に戻す
+                const button = document.querySelector('button[onclick="updateMercariData()"]');
+                button.innerHTML = '<i class="fas fa-plus me-1"></i>データ追加';
+                button.onclick = addMercariData;
+
+                alert('データを更新しました');
+            }
+        }
+
+        // タブ切り替え時の処理
+        document.addEventListener('DOMContentLoaded', function() {
+            // 今日の日付を設定
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('mercari-order-date').value = today;
+            
+            // タブ切り替えイベントリスナー
+            const tabButtons = document.querySelectorAll('#salesTabs button[data-bs-toggle="tab"]');
+            tabButtons.forEach(button => {
+                button.addEventListener('shown.bs.tab', function(event) {
+                    const target = event.target.getAttribute('data-bs-target');
+                    if (target === '#mercari-content') {
+                        // メルカリタブが選択された時
+                        loadMercariSalesData();
+                    }
+                });
+            });
+            
+            // 初期化
+            loadSalesDataFromDB();
+        });
+
+    </script>
+</body>
+</html>

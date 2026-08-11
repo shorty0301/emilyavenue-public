@@ -1,0 +1,41 @@
+# eBay API設定
+EBAY_CLIENT_ID=your_ebay_client_id_here
+EBAY_CLIENT_SECRET=your_ebay_client_secret_here
+EBAY_REFRESH_TOKEN=your_ebay_refresh_token_here
+EBAY_ENV=PRODUCTION
+EBAY_AUTH_TOKEN=your_ebay_auth_token_here
+EBAY_PAYPAL_EMAIL=your_paypal_email_here
+
+# OpenAI API設定
+OPENAI_API_KEY=your_openai_api_key_here
+
+# データベース設定
+DATABASE_URL=sqlite:///inventory.db
+
+# アプリケーション設定
+FLASK_ENV=production
+FLASK_DEBUG=False
+SECRET_KEY=your_secret_key_here
+
+# セキュリティ設定
+ALLOWED_HOSTS=*
+CORS_ORIGINS=*
+
+# ログ設定
+LOG_LEVEL=INFO
+LOG_FILE=app.log
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
